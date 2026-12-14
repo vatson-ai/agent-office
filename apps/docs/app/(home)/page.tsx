@@ -47,6 +47,13 @@ const GALLERY = [
 
 const PATHS = [
   {
+    name: "eve extension",
+    pkg: "@vatsonai/eve-office",
+    body: "Turn a sales CSV into an Excel analysis, a PowerPoint review and a Word summary in your agent's sandbox.",
+    code: 'import office from "@vatsonai/eve-office";\n\nexport default office({ locale: "en-US" });',
+    href: "/docs/eve-use-case",
+  },
+  {
     name: "AI SDK tools",
     pkg: "@vatsonai/ai-sdk-office",
     body: "For your own app. Give the tools to generateText, streamText or an agent; your onFile callback gets the bytes.",
@@ -106,7 +113,7 @@ export default function HomePage() {
         <div className="vo-hero-copy">
           <h1>Real Office files, made by your agent.</h1>
           <p className="vo-lede">
-            Word, Excel, PowerPoint and CSV for AI agents. The model writes a typed spec. Vatson Office checks it and builds the
+            Word, Excel, PowerPoint and CSV for AI agents. The model writes a typed spec. vOffice checks it and builds the
             file: live formulas, native charts, real heading styles. Attachments go the other way, as text.
           </p>
           <InstallSwitcher />
@@ -244,7 +251,7 @@ Travel | 12000 | 7300 | -4700 | -39.2% | Check
       {/* Install paths */}
       <section className="vo-wrap vo-section" aria-labelledby="paths">
         <header className="vo-section-head">
-          <h2 id="paths">Three ways in, one engine.</h2>
+          <h2 id="paths">Four ways in, one engine.</h2>
           <p>The same eleven tools, schemas and findings in every host. Pick the one your agent already speaks.</p>
         </header>
         <div className="vo-paths">
@@ -314,7 +321,7 @@ Travel | 12000 | 7300 | -4700 | -39.2% | Check
       </section>
 
       <footer className="vo-wrap vo-footer">
-        <span>Vatson Office</span>
+        <span>vOffice</span>
         <nav aria-label="Footer">
           <Link href="/docs">Docs</Link>
           <Link href="/docs/changelog">Changelog</Link>

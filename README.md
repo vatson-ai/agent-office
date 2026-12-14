@@ -1,9 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/vatson-office-lockup-dark.svg">
-    <img src="docs/assets/logo/vatson-office-lockup-light.svg" alt="Vatson Office: a page with a folded corner, a small grid and two calm eyes" height="64">
-  </picture>
-</p>
+<h1 align="center">vOffice</h1>
 
 <p align="center">
   <strong>Office files for the AI products you build.</strong><br>
@@ -13,15 +8,15 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-blue.svg" alt="Licence: Apache-2.0"></a>
   <a href="https://www.npmjs.com/package/@vatsonai/office-mcp"><img src="https://img.shields.io/npm/v/@vatsonai/office-mcp?label=npm" alt="npm: @vatsonai/office-mcp"></a>
-  <a href="https://github.com/vatson-ai/agent-office/actions/workflows/ci.yml"><img src="https://github.com/vatson-ai/agent-office/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/vatson-ai/vOffice/actions/workflows/ci.yml"><img src="https://github.com/vatson-ai/vOffice/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://office.vatson.ai"><img src="https://img.shields.io/badge/docs-office.vatson.ai-1f6bff" alt="Docs: office.vatson.ai"></a>
   <a href="https://www.npmjs.com/package/@vatsonai/ai-sdk-office"><img src="https://img.shields.io/npm/dm/@vatsonai/ai-sdk-office?label=downloads" alt="npm downloads"></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/vatson-ai/agent-office"><img src="https://api.scorecard.dev/projects/github.com/vatson-ai/agent-office/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/vatson-ai/vOffice"><img src="https://api.scorecard.dev/projects/github.com/vatson-ai/vOffice/badge" alt="OpenSSF Scorecard"></a>
 </p>
 
 Your users want the report as a .docx, the model as an .xlsx with live
 formulas, the update as a .pptx, and their own contract back with tracked
-changes. Vatson Office is the library behind that: your model writes a typed
+changes. vOffice is the library behind that: your model writes a typed
 spec, the engine checks it and builds the file in milliseconds, and the
 result comes back with findings the model can fix. It runs in your Node
 backend, with no API key, no account and no network calls.
@@ -43,16 +38,29 @@ moves with it, all as tracked changes the other side can accept or reject.
   <img src="docs/assets/samples/redline.png" alt="A services agreement before and after an edit: changed numbers struck through and underlined, a new data protection clause underlined, change bars in the margin" width="100%">
 </p>
 
-## Install
+## Start here
 
-```bash
-npm i @vatsonai/ai-sdk-office ai      # tools for your model
-npm i @vatsonai/office-compile        # or just the engine
-```
+vOffice is the new name for Vatson Office. Package names stay `@vatsonai/*`;
+existing imports and the MCP command still work.
 
-Node 22 or newer. LibreOffice and Poppler are optional; with them you also
-get recalculated formula results, formula-error reports, page renders and PDF
-export.
+| Your setup | Install | Next step |
+|---|---|---|
+| Vercel AI SDK 6 or 7 | `npm i @vatsonai/ai-sdk-office ai` | [Give your model the tools](#give-your-model-the-tools) |
+| eve 1.x | `npm i @vatsonai/eve-office` | [Mount the eve extension](#eve) |
+| An MCP client | `npx @vatsonai/office-mcp` | [Run it as a service](#run-it-as-a-service) |
+| Plain TypeScript | `npm i @vatsonai/office-compile @vatsonai/office-spec` | [Call the engine](#or-call-the-engine-yourself) |
+
+Use Node 24 for eve and for building this repo. The other packages support
+Node 22 or newer. Run the tools on your server, not in a browser or an Edge runtime.
+The office engine needs no API key; your chosen model provider may need one.
+
+LibreOffice and Poppler are optional. Install them for Office page renders,
+PDF export and formula-error reports. See [setup and limits](https://office.vatson.ai/docs/getting-started).
+
+These examples describe **0.3.0**. Check your installed version with
+`npm ls @vatsonai/ai-sdk-office`. Check the published version with
+`npm view @vatsonai/ai-sdk-office version` before upgrading. Keep directly
+installed `@vatsonai/*` office packages on the same release.
 
 ## Give your model the tools
 
@@ -84,6 +92,32 @@ console.log(text); // the model's answer, with the link your onFile returned
 `officeSystemPrompt` teaches the model the specs, the design rules and how to
 fix findings. Not on the AI SDK? [`@vatsonai/office-tools`](packages/office-tools/README.md)
 is the same eleven tools with no framework.
+
+### Store and reopen files
+
+The example above needs your own `model` and `saveFile` implementations.
+`onFile` receives the file bytes and returns a `location` for the model to share.
+To let the edit, preview and export tools reopen that location, also supply
+`readFile(location)`, which reads it from your storage. For local files, use
+`outDir` instead. See the [storage options](https://office.vatson.ai/docs/getting-started#ai-sdk).
+
+### eve
+
+Install `@vatsonai/eve-office`, then mount it in `agent/extensions/office.ts`:
+
+```ts
+import office from "@vatsonai/eve-office";
+
+export default office({ locale: "en-US" });
+```
+
+The mount filename gives tools their `office__` prefix. The extension includes
+the `office-files` skill. See the [eve guide](packages/eve-office/README.md)
+for registry installation, sandbox files and limits.
+
+**Try it:** [turn a sales CSV into a review pack with eve](https://office.vatson.ai/docs/eve-use-case).
+The guide includes six sample rows, a prompt for an Excel analysis, a
+PowerPoint review and a Word summary, and exact totals to check.
 
 ## Or call the engine yourself
 
@@ -157,7 +191,7 @@ console.log(text); // [Sheet: Plan] then one line per row, cells joined by " | "
 
 ## Why not let the model write python-docx?
 
-| The model writes code for each file | Vatson Office |
+| The model writes code for each file | vOffice |
 |---|---|
 | Hundreds of lines per file, a code sandbox, retries on errors | One typed spec; builds in milliseconds in your backend |
 | Numbers typed in as values | Live formulas and named inputs, recalculated and linted |
@@ -236,6 +270,12 @@ as text, and `read_text` marks hidden content as file content, not
 instructions. Details: [security and limits](https://office.vatson.ai/docs/security).
 Report a vulnerability privately: [SECURITY.md](SECURITY.md).
 
+## Releases and history
+
+- [Release notes](https://github.com/vatson-ai/vOffice/releases) and [package changelogs](https://office.vatson.ai/docs/changelog).
+- [Every public commit](https://github.com/vatson-ai/vOffice/commits/main/), including changes between releases.
+- [Open pull requests](https://github.com/vatson-ai/vOffice/pulls) for work that has not shipped.
+
 ## More
 
 - [Getting started](https://office.vatson.ai/docs/getting-started): the AI SDK, the MCP server, eve, LibreOffice
@@ -245,7 +285,7 @@ Report a vulnerability privately: [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
-Issues labelled [`good first issue`](https://github.com/vatson-ai/agent-office/labels/good%20first%20issue)
+Issues labelled [`good first issue`](https://github.com/vatson-ai/vOffice/labels/good%20first%20issue)
 are a good start. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup,
 the checks and changesets, [ROADMAP.md](ROADMAP.md) for where the project is
 going, [SUPPORT.md](SUPPORT.md) for where to ask, and
