@@ -5,7 +5,7 @@ specs to Office files: `WorkbookSpec` to `.xlsx`, `DeckSpec` to `.pptx`,
 `DocumentSpec` to `.docx`, rows to `.csv`. Each build step reports what it
 could not do as findings a model can act on. Node 22 or newer.
 
-Part of [Vatson Office](https://github.com/vatson-ai/agent-office#readme).
+Part of [vOffice](https://github.com/vatson-ai/agent-office#readme).
 
 ## Install
 

@@ -106,7 +106,7 @@ export default function HomePage() {
         <div className="vo-hero-copy">
           <h1>Real Office files, made by your agent.</h1>
           <p className="vo-lede">
-            Word, Excel, PowerPoint and CSV for AI agents. The model writes a typed spec. Vatson Office checks it and builds the
+            Word, Excel, PowerPoint and CSV for AI agents. The model writes a typed spec. vOffice checks it and builds the
             file: live formulas, native charts, real heading styles. Attachments go the other way, as text.
           </p>
           <InstallSwitcher />
@@ -314,7 +314,7 @@ Travel | 12000 | 7300 | -4700 | -39.2% | Check
       </section>
 
       <footer className="vo-wrap vo-footer">
-        <span>Vatson Office</span>
+        <span>vOffice</span>
         <nav aria-label="Footer">
           <Link href="/docs">Docs</Link>
           <Link href="/docs/changelog">Changelog</Link>

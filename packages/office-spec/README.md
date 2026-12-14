@@ -5,7 +5,7 @@ The typed contract between a model and the Office compilers: zod schemas for
 parse, normalise, spec checks, design rules and locale conventions. One
 runtime dependency (zod 4); Node 22 or newer.
 
-Part of [Vatson Office](https://github.com/vatson-ai/agent-office#readme).
+Part of [vOffice](https://github.com/vatson-ai/agent-office#readme).
 
 ## Install
 
