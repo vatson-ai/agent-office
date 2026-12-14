@@ -52,6 +52,7 @@ const TOTAL_LABEL: Record<string, string> = {
   hr: "Ukupno",
   sr: "Ukupno",
   de: "Summe",
+  nl: "Totaal",
   ro: "Total",
   bg: "Общо",
 };

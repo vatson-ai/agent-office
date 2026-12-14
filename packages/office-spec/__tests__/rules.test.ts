@@ -8,6 +8,7 @@ import {
   LONG_ITEM_WORDS,
   localeConventions,
   localeTag,
+  numberFormatPreset,
   parseDeckSpec,
   reviewChecklist,
   rulesFor,
@@ -49,6 +50,23 @@ describe("design rule catalogue", () => {
 });
 
 describe("locale conventions", () => {
+  it("uses Dutch date and default money conventions", () => {
+    expect(localeConventions("nl-NL")).toEqual({ language: "Dutch", dateFormat: "dd-mm-yyyy", moneyFormat: '"€" #,##0.00' });
+    expect(localeConventions("nl")).toEqual(localeConventions("nl-NL"));
+  });
+
+  it("normalizes the Dutch language to its supported region", () => {
+    expect(localeTag("nl")).toBe("nl-NL");
+    expect(localeTag("NL")).toBe("nl-NL");
+    expect(localeTag("nl-NL")).toBe("nl-NL");
+  });
+
+  it("uses the Dutch euro prefix for currency presets", () => {
+    expect(numberFormatPreset("currency", "nl-NL")).toBe('"€" #,##0.00');
+    expect(numberFormatPreset("currency:EUR", "nl")).toBe('"€" #,##0.00');
+    expect(numberFormatPreset("currency:EUR:0", "nl-NL")).toBe('"€" #,##0');
+  });
+
   it("keeps each locale's own conventions (no Hungarian defaults on other locales)", () => {
     expect(localeConventions("hu-HU")).toMatchObject({ language: "Hungarian", moneyFormat: '#,##0 "Ft"' });
     expect(localeConventions("cs-CZ")).toMatchObject({ language: "Czech", dateFormat: "d.m.yyyy", moneyFormat: '#,##0 "Kč"' });
