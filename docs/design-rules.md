@@ -59,6 +59,9 @@ The Word rules are the look-and-fix checklist for Word documents.
 | hr-HR | `d.m.yyyy.` | `#,##0.00 "€"` |
 | pl-PL | `dd.mm.yyyy` | `#,##0.00 "zł"` |
 | de-DE, de-AT, bg-BG | `dd.mm.yyyy` | `#,##0.00 "€"` |
+| nl-NL | `dd-mm-yyyy` | `"€" #,##0.00` |
 | ro-RO | `dd.mm.yyyy` | `#,##0.00 "lei"` |
 | sr-RS | `d.m.yyyy.` | `#,##0 "din."` |
 | en-GB / en-US | `dd/mm/yyyy` / `mm/dd/yyyy` | from the brief |
+
+Excel stores number format codes with US separators. In a Dutch spreadsheet application, `"€" #,##0.00` displays amounts such as `€ 1.234,56`.

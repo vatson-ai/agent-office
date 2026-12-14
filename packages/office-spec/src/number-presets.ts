@@ -35,6 +35,7 @@ export function numberFormatPreset(code: string, locale: string): string {
       const cur = (m[2] ?? CURRENCY_OF_LOCALE[tag] ?? "EUR").toUpperCase();
       const n = digits !== undefined ? Number(digits) : NO_DECIMALS.has(cur) ? 0 : 2;
       const sym = SYMBOL[cur] ?? cur;
+      if (tag === "nl-NL" && cur === "EUR") return `"${sym}" #,##0${dec(n)}`;
       if (english && /^[$€£¥]$/.test(sym)) return `"${sym}"#,##0${dec(n)}`;
       return `#,##0${dec(n)} "${sym}"`;
     }

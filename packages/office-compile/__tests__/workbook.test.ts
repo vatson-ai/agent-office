@@ -40,6 +40,30 @@ async function compile(input: WorkbookSpecInput) {
   return compileWorkbook(parsed.spec);
 }
 
+describe("Dutch locale workbook", () => {
+  it("compiles Dutch dates, euro formats, total labels and A4 paper", async () => {
+    const bytes = await compile({
+      locale: "nl-NL",
+      sheets: [{
+        name: "Voorbeeld",
+        cells: [{ ref: "B1", value: "2026-12-14", style: { numFmt: "date" } }],
+        tables: [{
+          name: "Bedragen", at: "A3", totalsRow: true,
+          columns: [{ header: "Post" }, { header: "Bedrag", numFmt: "currency:EUR", total: "sum" }],
+          rows: [["Voorbeeld", 1234.56]],
+        }],
+      }],
+    });
+    const { read } = await parts(bytes);
+    const styles = await read("xl/styles.xml");
+    expect(styles).toContain('formatCode="dd-mm-yyyy"');
+    expect(styles).toContain('&quot;€&quot; #,##0.00');
+    expect(await read("xl/tables/table1.xml")).toContain('totalsRowLabel="Totaal"');
+    expect(await read("xl/worksheets/sheet1.xml")).toMatch(/<pageSetup [^>]*paperSize="9"/);
+    expect((await validatePackage(bytes, "xlsx")).issues).toEqual([]);
+  });
+});
+
 describe("golden: EXAMPLE_WORKBOOK_SPEC (en-US)", () => {
   it("compiles a valid package with IronCalc cached values and US letter paper", async () => {
     const r = await buildWorkbook(EXAMPLE_WORKBOOK_SPEC, { recalc: "never" });
