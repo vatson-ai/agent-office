@@ -47,6 +47,13 @@ const GALLERY = [
 
 const PATHS = [
   {
+    name: "eve extension",
+    pkg: "@vatsonai/eve-office",
+    body: "Turn a sales CSV into an Excel analysis, a PowerPoint review and a Word summary in your agent's sandbox.",
+    code: 'import office from "@vatsonai/eve-office";\n\nexport default office({ locale: "en-US" });',
+    href: "/docs/eve-use-case",
+  },
+  {
     name: "AI SDK tools",
     pkg: "@vatsonai/ai-sdk-office",
     body: "For your own app. Give the tools to generateText, streamText or an agent; your onFile callback gets the bytes.",
@@ -244,7 +251,7 @@ Travel | 12000 | 7300 | -4700 | -39.2% | Check
       {/* Install paths */}
       <section className="vo-wrap vo-section" aria-labelledby="paths">
         <header className="vo-section-head">
-          <h2 id="paths">Three ways in, one engine.</h2>
+          <h2 id="paths">Four ways in, one engine.</h2>
           <p>The same eleven tools, schemas and findings in every host. Pick the one your agent already speaks.</p>
         </header>
         <div className="vo-paths">

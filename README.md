@@ -115,6 +115,10 @@ The mount filename gives tools their `office__` prefix. The extension includes
 the `office-files` skill. See the [eve guide](packages/eve-office/README.md)
 for registry installation, sandbox files and limits.
 
+**Try it:** [turn a sales CSV into a review pack with eve](https://office.vatson.ai/docs/eve-use-case).
+The guide includes six sample rows, a prompt for an Excel analysis, a
+PowerPoint review and a Word summary, and exact totals to check.
+
 ## Or call the engine yourself
 
 The tools are thin wrappers. Every engine is a plain library you can call

@@ -174,6 +174,8 @@ Each create tool writes the file into the session sandbox under `office/<filenam
 
 <img src="/media/diagrams/03-inside-an-eve-agent.svg" alt="Inside an eve agent: the agent calls office__create_*, the file lands in /workspace/office/, the channel posts it; attachments in .eve/attachments/ go through office__read_text" className="rounded-xl" />
 
+Try the [eve sales-review walkthrough](/docs/eve-use-case): one CSV, three editable files, and known totals to check.
+
 ## LibreOffice (optional)
 
 Without LibreOffice you can still create, edit, read and preview every file: IronCalc fills formula results, previews measure the file itself (a deck preview also returns slide images when you pass `images: true` to `preview_file`), and a deck exports to PDF as images. `export_pdf` for a `.docx` or `.xlsx` needs LibreOffice and fails without it. With LibreOffice and Poppler installed where the tools run, you also get formula-error reports and PDF export of every `.pptx`, `.xlsx` and `.docx` file (`export_pdf` does not take CSV). Real page renders (level 2 previews) also need a runner from the host, which today only the eve sandbox gives ([Previews](/docs/previews)).
