@@ -2,7 +2,7 @@
 // touch are copied byte for byte; only changed parts are compressed again.
 
 export { editWorkbook, outlineWorkbook, type EditWorkbookOptions } from "./xlsx/edit";
-export { editDocument, outlineDocument } from "./docx/edit";
+export { documentPageBreakCandidates, editDocument, outlineDocument } from "./docx/edit";
 export { editDeck, outlineDeck } from "./pptx/edit";
 export {
   CellStylePatchSchema,

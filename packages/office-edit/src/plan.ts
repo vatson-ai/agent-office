@@ -180,6 +180,13 @@ const DeleteParagraph = z
   .object({ op: z.literal("delete_paragraph"), anchor: ParagraphAnchorSchema })
   .strict();
 
+const RemovePageBreak = z
+  .object({
+    op: z.literal("remove_page_break"),
+    paragraph: z.number().int().min(1).describe("1-based body paragraph number from a current preview. The paragraph must contain only a manual page break."),
+  })
+  .strict();
+
 const ReplaceParagraph = z
   .object({ op: z.literal("replace_paragraph"), anchor: ParagraphAnchorSchema, text: InlineSchema.describe("New text; keeps the paragraph's style and its first run's formatting") })
   .strict();
@@ -204,7 +211,7 @@ const AddComment = z
   })
   .strict();
 
-export const DocumentEditOpSchema = z.discriminatedUnion("op", [ReplaceText, FillPlaceholders, InsertBlocks, DeleteSection, DeleteParagraph, ReplaceParagraph, AddTableRow, AddComment]);
+export const DocumentEditOpSchema = z.discriminatedUnion("op", [ReplaceText, FillPlaceholders, InsertBlocks, DeleteSection, DeleteParagraph, RemovePageBreak, ReplaceParagraph, AddTableRow, AddComment]);
 export type DocumentEditOp = z.output<typeof DocumentEditOpSchema>;
 
 export const TrackChangesSchema = z

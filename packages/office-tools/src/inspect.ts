@@ -50,6 +50,7 @@ export type PreviewToolOutput =
       origin: "made" | "given";
       outline: string[];
       findings: PreviewToolFinding[];
+      pageBreakCandidates?: { paragraphs: number[]; omitted: number };
       images: PreviewImage[];
       timings: Record<string, number>;
     }
@@ -88,6 +89,14 @@ export async function runPreviewFile({ path, pages, images }: PreviewFileInput, 
     // Level 2 runs next to the file when the host can run LibreOffice there.
     ...(host.runner ? { runner: host.runner, path } : host.localRunner ? { runner: host.localRunner } : {}),
   });
+  let pageBreakCandidates: { paragraphs: number[]; omitted: number } | undefined;
+  if (kind === "docx" && result.findings.some((f) => f.level === 2 && (f.id === "lonely-last-page" || f.id === "near-empty"))) {
+    const { documentPageBreakCandidates } = await import("@vatsonai/office-edit");
+    try {
+      const candidates = documentPageBreakCandidates(read.bytes);
+      if (candidates.paragraphs.length) pageBreakCandidates = candidates;
+    } catch {}
+  }
   return {
     ok: true,
     path,
@@ -98,6 +107,7 @@ export async function runPreviewFile({ path, pages, images }: PreviewFileInput, 
     origin: result.origin,
     outline: result.outline,
     findings: result.findings.map(({ id, severity, location, message, fix }) => ({ id, severity, location, message, fix })),
+    ...(pageBreakCandidates ? { pageBreakCandidates } : {}),
     images: result.images.map((i) => ({ page: i.page, width: i.width, height: i.height, mediaType: "image/png" as const, base64: Buffer.from(i.png).toString("base64") })),
     timings: result.timings,
   };
@@ -120,15 +130,24 @@ export function previewResultText(output: PreviewToolOutput): string {
     lines.push(
       fixable.length
         ? "This file was saved by another program (the person's file, or an edit of it): never re-create it with a create tool. Fix an ERROR or WARN with another edit of the copy your edit saved, when an edit can change it (text, a cell value, a formula); otherwise tell the person. INFO lines describe the file as it is; mention them only when they matter."
-        : "This file was saved by another program (the person's file, or an edit of it). No errors or warnings; INFO lines describe the file as it is and need no change.",
+        : "This file was saved by another program (the person's file, or an edit of it). No errors or warnings. Review any INFO lines that matter to the current task.",
     );
-  } else if (fixable.length) lines.push(`Findings: fix each ERROR and WARN by calling the create tool again with a corrected spec and the same file name, then preview again.`);
+  } else if (fixable.length) lines.push(output.pageBreakCandidates
+    ? "For findings that remain after the page-break review, correct the spec and preview the regenerated file."
+    : "Findings: fix each ERROR and WARN by calling the create tool again with a corrected spec and the same file name, then preview again.");
   else lines.push("No errors or warnings: the layout is ready to deliver.");
   for (const f of shown) {
     const how = given && f.severity === "info" ? "Note" : "Fix";
     lines.push(`- ${f.severity === "error" ? "ERROR" : f.severity === "warning" ? "WARN" : "INFO"} [${f.id}] ${f.location}: ${f.message} ${how}: ${f.fix}`);
   }
   if (output.findings.length > shown.length) lines.push(`- ... and ${output.findings.length - shown.length} more`);
+  if (output.pageBreakCandidates) {
+    const { paragraphs, omitted } = output.pageBreakCandidates;
+    lines.push(
+      `Standalone manual page breaks in body paragraphs ${paragraphs.join(", ")}${omitted ? ` (${omitted} more omitted)` : ""}. Confirm which break is unintended using the rendered pages.`,
+      `To test a confirmed candidate, call edit_document with one remove_page_break op and its paragraph number. Use a distinct filename for the copy, then preview it again and verify the pagination and content.`,
+    );
+  }
   if (output.images.length) lines.push(`Images of ${unit}s ${output.images.map((i) => i.page).join(", ")} follow.`);
   return lines.join("\n");
 }
