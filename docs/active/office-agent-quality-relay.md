@@ -73,10 +73,14 @@
 
 - Iteration 1 froze the shared source and verified public 0.3.0 outputs with independent Decimal calculations, native OOXML checks and inspection of all seven 150 DPI images. See [the comparison evidence and reproduction commands](../assets/office-quality-relay/README.md).
 - Node 24 workspace build, compiler and renderer typecheck, and 338 compiler plus 117 renderer tests passed with at most two Vitest workers. The initial compiler test run raised nine missing Poppler sibling errors. Using the full local Poppler suite resolved them while keeping managed LibreOffice for the tests.
+- Docs generation and typecheck passed. The normal docs build hit a Turbopack worker port restriction even after its font downloads succeeded. The Webpack docs build passed with existing Fumadocs dynamic-import cache warnings. Code, naming, repository and secret checks passed.
 - The three public files use original 0.3.0 npm tarballs with no overrides. Capture the reference files with the same shared data and distinguish rendering evidence from end-user application behavior.
 - A second isolated install reproduced the exact lockfile and all seven PNGs byte-for-byte. npm 11's clean-install check rejected the missing optional IronCalc musl entries. The documented reproduction verifies that a normal install leaves the lockfile unchanged.
 
 ## Iteration log
+
+- 2026-12-15, iteration 1, `b4ef032`. Finished backlog 1 and 2. Froze the shared source and verified the three editable public 0.3.0 files and seven reproducible renders.
+- Independent reference authoring is next. Use the same source and validate its editable structure and rendered appearance before judging either arm.
 
 ## Landed
 
