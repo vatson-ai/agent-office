@@ -103,7 +103,7 @@
 - 2026-12-15, iteration 2, `83ded90`. Finished backlog 3. Captured the three editable independent references and seven reviewed previews. Both arms passed source parity and OOXML validation. Backlog 4 is next.
 - 2026-12-15, iteration 3, `acf2d8b`. Finished backlog 4. Added the local gallery and verified all six files and 17 common-render images. Backlog 5 is next.
 - 2026-12-15, iteration 4, `41c0bfc`. Finished backlog 5. Corrected and regenerated the editable README and docs samples, verified the formulas and figures, and reviewed the rendered files. Backlog 6 is next.
-- 2026-12-15, iteration 5. Finished backlog 6. Added full-coverage scorecard evidence and verified three seeded visual defects. Backlog 7 is next.
+- 2026-12-15, iteration 5, `0ffa92d`. Finished backlog 6. Added full-coverage scorecard evidence and verified three seeded visual defects. Backlog 7 is next.
 
 ## Landed
 
