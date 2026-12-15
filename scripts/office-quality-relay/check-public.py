@@ -1,5 +1,5 @@
+import argparse
 import json
-import sys
 import xml.etree.ElementTree as ET
 from decimal import Decimal
 from pathlib import Path
@@ -46,7 +46,7 @@ def check_word(output, source):
     print("DOCX: policy text, native headings and table, nine list items across two numbering levels")
 
 
-def check_cash(output, source):
+def check_cash(output, source, reference=False):
     inputs = source["inputs"]
     values = {key: Decimal(str(item["value"])) for key, item in inputs.items()}
     forecasts = []
@@ -71,37 +71,55 @@ def check_cash(output, source):
             assert abs(Decimal(cell.findtext("{*}v")) - expected) < Decimal("0.00000001"), ref
 
         def label(ref):
-            return strings[int(cells[ref].findtext("{*}v"))]
+            cell = cells[ref]
+            value = cell.findtext("{*}v")
+            return strings[int(value)] if cell.get("t") == "s" else value
 
         assert label("A1") == source["title"]
-        mapped = ("openingCash", "monthlyGrowth", "fixedCosts", "materialsRate")
-        for row, key in enumerate(mapped, 3):
-            assert label(f"A{row}") == inputs[key]["label"]
+        if reference:
+            mapped = ("openingCash", "januarySales", "monthlyGrowth", "materialsRate", "fixedCosts")
+            first_input_row, header_row, formula_count = 4, 10, 34
+        else:
+            mapped = ("openingCash", "monthlyGrowth", "fixedCosts", "materialsRate")
+            first_input_row, header_row, formula_count = 3, 7, 33
+        first_flow_row = header_row + 1
+        closing_row = first_flow_row + 4
+        for row, key in enumerate(mapped, first_input_row):
+            expected_label = "January sales" if key == "januarySales" else inputs[key]["label"]
+            assert label(f"A{row}") == expected_label
             check_value(f"B{row}", values[key], False)
+        if reference:
+            assert label("C4") == inputs["openingCash"]["note"]
         labels = [source["rows"][key] for key in ("materials", "fixedCosts", "netCashFlow", "closingCash")]
-        for row, name in enumerate([inputs["januarySales"]["label"], *labels], 8):
+        for row, name in enumerate([inputs["januarySales"]["label"], *labels], first_flow_row):
             assert label(f"A{row}") == name
         for col, month, forecast in zip("BCDEFG", source["months"], forecasts, strict=True):
-            assert label(f"{col}7") == month
-            for row, value in enumerate(forecast, 8):
-                check_value(f"{col}{row}", value, (col, row) != ("B", 8))
-        for row, value in enumerate(totals, 8):
+            assert label(f"{col}{header_row}") == month
+            for row, value in enumerate(forecast, first_flow_row):
+                check_value(f"{col}{row}", value, reference or (col, row) != ("B", first_flow_row))
+        for row, value in enumerate(totals, first_flow_row):
             check_value(f"H{row}", value, True)
-        assert "H12" not in cells
-        assert len(sheet.findall(".//{*}f")) == 33
+        total_closing_cell = cells.get(f"H{closing_row}")
+        assert total_closing_cell is None or (
+            total_closing_cell.find("{*}f") is None and total_closing_cell.find("{*}v") is None
+        )
+        assert len(sheet.findall(".//{*}f")) == formula_count
         assert source["sheet"] == xml(package, "xl/workbook.xml").find(".//{*}sheet").get("name")
-        chart = xml(package, "xl/charts/chart1.xml")
+        chart_path = "xl/drawings/charts/chart1.xml" if reference else "xl/charts/chart1.xml"
+        chart = xml(package, chart_path)
         assert source["chartTitle"] in text(chart.find(".//{*}title"))
         assert [f.text for f in chart.findall(".//{*}f")] == [
-            f"'{source['sheet']}'!$B$7:$G$7", f"'{source['sheet']}'!$B$12:$G$12",
+            f"'{source['sheet']}'!$B${header_row}:$G${header_row}",
+            f"'{source['sheet']}'!$B${closing_row}:$G${closing_row}",
         ]
+        assert [p.text for p in chart.findall(".//{*}cat//{*}pt/{*}v")] == source["months"]
         points = chart.findall(".//{*}val//{*}pt/{*}v")
         for point, forecast in zip(points, forecasts, strict=True):
             assert abs(Decimal(point.text) - forecast[-1]) < Decimal("0.00000001")
-    print(f"XLSX: 33 formula caches match independent Decimal calculation. June cash {closing:.2f}")
+    print(f"XLSX: {formula_count} formula caches match independent Decimal calculation. June cash {closing:.2f}")
 
 
-def check_deck(output, source):
+def check_deck(output, source, reference=False):
     cover, kpis, evidence, actions, close = source["slides"]
     chart = evidence["chart"]
     bikes, service = (series["values"] for series in chart["series"])
@@ -128,10 +146,12 @@ def check_deck(output, source):
             native = [t.text for t in slide.findall(".//{*}t")]
             assert all(value in native for value in required), (number, native)
         assert xml(package, "ppt/slides/slide3.xml").find(".//{*}chart") is not None
-        series = xml(package, "ppt/charts/chart1.xml").findall(".//{*}ser")
+        chart_path = "ppt/slides/charts/chart1.xml" if reference else "ppt/charts/chart1.xml"
+        series = xml(package, chart_path).findall(".//{*}ser")
         assert len(series) == 2
         for actual, expected_series in zip(series, chart["series"], strict=True):
-            assert actual.findtext("{*}tx//{*}pt/{*}v") == expected_series["name"]
+            actual_name = actual.findtext("{*}tx//{*}pt/{*}v") or actual.findtext("{*}tx/{*}v")
+            assert actual_name == expected_series["name"]
             assert [pt.text for pt in actual.findall("{*}cat//{*}pt/{*}v")] == chart["categories"]
             assert [int(pt.text) for pt in actual.findall("{*}val//{*}pt/{*}v")] == expected_series["values"]
         assert any(p.startswith("ppt/embeddings/") and p.endswith(".xlsx") for p in package.namelist())
@@ -139,8 +159,12 @@ def check_deck(output, source):
 
 
 if __name__ == "__main__":
-    source_path, output_path = map(Path, sys.argv[1:])
-    data = json.loads(source_path.read_text())
-    check_word(output_path, data["expensePolicy"]["content"])
-    check_cash(output_path, data["cashPlan"]["content"])
-    check_deck(output_path, data["harborBikes"]["content"])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("source", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--reference", action="store_true")
+    args = parser.parse_args()
+    data = json.loads(args.source.read_text())
+    check_word(args.output, data["expensePolicy"]["content"])
+    check_cash(args.output, data["cashPlan"]["content"], reference=args.reference)
+    check_deck(args.output, data["harborBikes"]["content"], reference=args.reference)

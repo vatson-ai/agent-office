@@ -1,6 +1,6 @@
 # Office creator comparison
 
-[Shared source](source.json) contains the three briefs and the exact content and data for both comparison arms. The library mapping preserves the sample layout where possible. It exposes the existing 38% materials rate as a workbook input, updates the Q3 KPIs, and retains the original policy and slide sequence. The independent reference files are pending.
+[Shared source](source.json) contains the three briefs and the exact content and data for both comparison arms. The library mapping preserves the sample layout where possible. It exposes the existing 38% materials rate as a workbook input, updates the Q3 KPIs, and retains the original policy and slide sequence. Both arms are scripted fixture builds.
 
 ## Public library 0.3.0
 
@@ -33,4 +33,53 @@ cp scripts/office-quality-relay/public-consumer/package*.json scripts/office-qua
 cmp scripts/office-quality-relay/public-consumer/package-lock.json "$consumer/package-lock.json"
 node "$consumer/build-public.mjs" docs/assets/office-quality-relay/source.json "$consumer/output"
 python3 scripts/office-quality-relay/check-public.py docs/assets/office-quality-relay/source.json "$consumer/output"
+```
+
+## Independent references
+
+| Editable file | Rendered evidence |
+| --- | --- |
+| [Expense policy](independent/expense-policy.docx) | [Page 1](independent/expense-policy-1.png) |
+| [H1 2027 cash plan](independent/cash-plan.xlsx) | [Cash flow sheet](independent/cash-plan-1.png) |
+| [Harbor Bikes Q3](independent/harbor-bikes.pptx) | [Cover](independent/harbor-bikes-1.png), [KPIs](independent/harbor-bikes-2.png), [Revenue](independent/harbor-bikes-3.png), [Actions](independent/harbor-bikes-4.png), [Close](independent/harbor-bikes-5.png) |
+
+### Facts and editability
+
+- The Word policy retains the same text, native title and headings, five spending limits, receipt rules, both levels of claim numbering, and the internal version footer.
+- The Cash flow sheet puts January sales with the other four assumptions and links the January result back to that input. Its 34 formula caches and the six points in its linked line chart agree with the same independent Decimal calculation. Changing growth to 0% in a reopened test copy changed June closing cash from $127,847.13 to $107,440.00.
+- The five Harbor Bikes slides retain the same text and figures. The deck finalizer verified package relationships, slide geometry, the Artifact Tool import, and the two chart series against the embedded data workbook. The comparison checker also verified the chart data and recomputed the Q3 figures from the source.
+- The repository validator reported zero ECMA-376 Transitional schema or semantic errors and zero warnings across both arms, including the two embedded workbooks.
+
+### Render review
+
+The policy was rendered at 150 DPI with the documents skill and bundled LibreOffice. The exported workbook and presentation were reopened and rendered by Artifact Tool. All seven images were inspected. The Word page shows the table and both list levels with room at the bottom. The cash sheet shows the five inputs, all six months and the complete cash trend. The slide chart shows all six bar labels, and the action slide aligns owners and due dates under common headings. These previews use different renderers for some pairs. The side-by-side gallery and common-renderer review are next. Microsoft Office desktop editing remains unverified.
+
+### Reproduce the references
+
+The local managed bundle `26.905.11957` supplied Node 24.19.0, Python 3.12.14, python-docx 1.2.0 and `@oai/artifact-tool` 2.8.59. `load_workspace_dependencies` was absent from the exposed tools and shell. The spreadsheet skill documents the cache fallback. The Word and presentation references use the same local bundle, with the documents renderer and the presentation finalizer. The three format markers ran once before authoring. No runtime packages were installed or overridden.
+
+Run from the repository root with the managed bundle and installed skills:
+
+```sh
+runtime="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies"
+skills="$HOME/.codex/plugins/cache/openai-primary-runtime"
+word_skill="$skills/documents/26.905.11957/skills/documents"
+sheet_skill="$skills/spreadsheets/26.905.11957/skills/spreadsheets"
+deck_skill="$skills/presentations/26.905.11957/skills/presentations"
+export RUNTIME_NODE="$runtime/node/bin/node" RUNTIME_NODE_MODULES="$runtime/node/node_modules"
+export RUNTIME_PYTHON="$runtime/python/bin/python3.12" RUNTIME_BIN_DIR="$runtime/bin/override"
+work=$(mktemp -d)
+source="$PWD/docs/assets/office-quality-relay/source.json"
+mkdir -p "$work/build" "$work/output"
+ln -s "$RUNTIME_NODE_MODULES" "$work/build/node_modules"
+cp scripts/office-quality-relay/build-reference-* "$work/build/"
+(cd "$word_skill" && "$RUNTIME_NODE" container_tools/mark_artifact_operation_started.mjs --operation-kind create --expected-output-count 1 --output-format docx)
+"$RUNTIME_PYTHON" "$work/build/build-reference-word.py" "$source" "$work/output/expense-policy.docx"
+(cd "$sheet_skill" && "$RUNTIME_NODE" container_tools/mark_artifact_operation_started.mjs --operation-kind create --expected-output-count 1 --output-format xlsx)
+"$RUNTIME_NODE" "$work/build/build-reference-workbook.mjs" "$source" "$work/output"
+(cd "$deck_skill" && PATH="$runtime/node/bin:$PATH" node container_tools/mark_artifact_operation_started.mjs --operation-kind create --expected-output-count 1 --output-format pptx)
+SKILL_DIR="$deck_skill" "$RUNTIME_NODE" "$work/build/build-reference-deck.mjs" "$source" "$work" "$work/output/harbor-bikes.pptx"
+"$RUNTIME_PYTHON" "$word_skill/render_docx.py" "$work/output/expense-policy.docx" --output_dir "$work/word-render" --dpi 150
+"$RUNTIME_PYTHON" "$deck_skill/container_tools/render_slides.py" "$work/output/harbor-bikes.pptx" --output_dir "$work/deck-render" --width 2000 --height 1125
+"$RUNTIME_PYTHON" scripts/office-quality-relay/check-public.py "$source" "$work/output" --reference
 ```
