@@ -21,8 +21,19 @@
 - Iteration 12 verified the code and evidence locally. Git could not create `/private/tmp/voffice-1214/.git/worktrees/voffice-relay-1215/index.lock` (`Operation not permitted`). The branch assertion passed and neither staging nor a commit completed. The code, evidence and this ledger update are in the worktree. Record the actual hash once a session with write access to this worktree's Git metadata commits them.
 - Iteration 13 reproduced the same index-lock denial when recovering iteration 12 and when staging both verified iterations after the final gates. Both changes remain unstaged in the worktree. The eve runtime and live comparison for items 17 and 24 still depend on P0.
 - Iteration 14 asserted the relay branch and attempted to stage the three verified iterations by explicit path. Git again failed to create the worktree's `index.lock` with `Operation not permitted`. All three iterations, including the Excel chart evidence and ledger, remain unstaged. The current HEAD is `0cc5a2d`.
+- Resolved 2026-12-15 in an interactive recovery session. Git metadata was writable, all 57 bundle paths matched `files.sha256`, and iterations 12–14 landed unchanged in `aff312d`. The three index-lock entries above are historical. The cause of the overnight denial remains unknown.
+- The live quality lane (a real model turn through eve) was not run. It needs an authorized provider budget.
 
 ## Health
+
+2026-12-15 at `8aeeaa6`, recovery session. Node 24.22.2, pnpm 9.12.3, `VITEST_MAX_WORKERS=2`, serial runs. Rendered with desktop LibreOffice 26.2.4.2 and Poppler 26.06.0, not the earlier managed LibreOfficeDev.
+
+- **Exit 0.** Workspace `build`, `typecheck`, `lint`, `test`, `pack:check` (10 packages, packed MCP, eve and AI SDK consumers), `licences:check` (44 packages), `registry:check`, `readme:check`, `workflow:check`, `audit --prod` (no known vulnerabilities), scenarios 11/11, README examples typecheck, docs generation check, typecheck and default build, and code/name/repo/secret checks.
+- **Tests.** 844 passed and one skipped across ten packages. The skip is the no-LibreOffice eve case. The scripted fixture-agent turn with the saved-file hook and the four MCP HTTP tests passed, so the loopback and registry blockers from iterations 8–10 are cleared in this environment.
+- **OOXML.** `validate:ooxml --tests` exited 0 on 1,008 files and 23,919 XML parts with zero errors. Three warnings are the reserved sheet name "History" in test outputs.
+- **Scorecard.** Regular 9/9. Seeded exit 1 with the five intended automated failures and three automated passes. Inspected the clipped and repaired slide 2, slide 9 of the coverage deck, and the seeded workbook sheet and print images.
+- **Regression found.** Before `8aeeaa6`, the eve example-spec preview test failed. Iteration 14's chart check flagged a placeholder chart with no saved points as six missing points. The iteration-14 runs had not included that eve test.
+- **Note.** `pack:check` consumers reported Node 26.8.1 from the system path.
 
 2026-12-15 at `0d8512f`. Node 24.19.0, pnpm 9.12.3, serial package runs, `VITEST_MAX_WORKERS=2`. Rendered with managed LibreOfficeDev 26.8.0.0.alpha0 and Poppler 26.06.0. [Local gate logs](/private/tmp/voffice-relay-iter8/status.tsv).
 
@@ -74,11 +85,12 @@
 
 ## Backlog
 
-- [ ] **P0.** Re-run the blocked gates in an authorized environment with npm registry and loopback access. Verify the fixture-agent eval including the scripted saved-file hook, MCP HTTP tests, full OOXML test-output gate, default docs build, packed consumers and production audit. Run the live quality lane only with an authorized provider budget.
-- [x] 23. Added bounded Word and deck review summaries and verified a targeted PowerPoint repair that preserves native text, chart and table data. Code and evidence verified locally, Git commit blocked as noted under For the founder.
+- [x] **P0 gates.** Cleared at `8aeeaa6`; see Health. The live quality lane with a real model remains open and needs an authorized provider budget.
+- [ ] **P0 (superseded text).** Re-run the blocked gates in an authorized environment with npm registry and loopback access. Verify the fixture-agent eval including the scripted saved-file hook, MCP HTTP tests, full OOXML test-output gate, default docs build, packed consumers and production audit. Run the live quality lane only with an authorized provider budget.
+- [x] 23. Added bounded Word and deck review summaries and verified a targeted PowerPoint repair that preserves native text, chart and table data. Landed in `aff312d`.
 - [ ] 17, 24. Blocked on P0 for eve runtime proof. Prove eve create-save-preview-repair-attachment delivery. Bound repairs, fail on severe findings and match reviewed and attached bytes by hash and media type. Compare actual agent results with the engine and independent fixtures. Cover English/Hungarian and missing data as time permits.
-- [x] 18, 19. Report per-call Word and PowerPoint image coverage, provide a continuation range and label structural and render findings. Verified the first six-image batch still flags a defect on slide nine. Code and evidence verified locally, Git commit blocked as noted under For the founder.
-- [x] 26. Check saved numeric chart caches against their local source cells and report broken series bindings separately in preview and scorecard. Verified with seeded and unmodified editable workbooks. Git commit blocked as noted under For the founder.
+- [x] 18, 19. Report per-call Word and PowerPoint image coverage, provide a continuation range and label structural and render findings. Verified the first six-image batch still flags a defect on slide nine. Landed in `aff312d`.
+- [x] 26. Check saved numeric chart caches against their local source cells and report broken series bindings separately in preview and scorecard. Verified with seeded and unmodified editable workbooks. Landed in `aff312d`; false warning on empty placeholder caches fixed in `8aeeaa6`.
 - [ ] 27, 29. Show default print coverage per worksheet alongside the full-sheet view. Catch a chart split before May and test hidden sheets, multi-page sheets and print areas.
 - [ ] 10, 11. Add optional workbook row heights and use actual dimensions for chart placement. Render unequal columns and custom rows with native formulas and charts inside print bounds.
 - [ ] 12, 20. Build a financial workbook recipe with separate inputs and formula-backed outputs. Changing growth must update outputs and chart caches without losing layout findings during recalculation.
@@ -117,6 +129,7 @@
 - Iteration 12, commit blocked at `0cc5a2d`. Verified item 23 via the [clipped caption fixture](../assets/office-quality-relay/deck-text-box-repair/report.md). Word and deck model summaries count omitted findings and label measurement sources. A slide-edge fix should respect nearby alignment and be rendered again. Commit the verified work when Git metadata is writable, then take items 17 and 24 while P0 is blocked.
 - Iteration 13, commit blocked at `0cc5a2d`. Completed local proof for items 18 and 19 in the [preview coverage fixtures](../assets/office-quality-relay/preview-image-coverage/report.md). Count returned images and keep image review distinct from automated measurements. Hidden slides can change PDF numbering. Take items 26, 27 and 29 while the eve runtime remains blocked.
 - Iteration 14, commit blocked at `0cc5a2d`. Completed item 26 in the [Excel chart cache review](../assets/office-quality-relay/workbook-chart-cache/report.md). Renderers can rebuild the plot from worksheet cells and conceal defects in saved points. Items 27 and 29 are next while P0 is blocked.
+- Recovery, `aff312d` and `8aeeaa6`. Committed iterations 12–14 byte for byte from the bundle. Fixed a false chart-cache warning for placeholder charts with no saved points. Reran the full suite; the P0 gates pass. Run touched packages' downstream eve tests, not only the package under change. Items 17 and 24 are next, with a live model turn once a budget is authorized; otherwise items 27 and 29.
 
 ## Notion (pending)
 
