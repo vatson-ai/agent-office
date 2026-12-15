@@ -119,6 +119,9 @@ importers:
       '@vatsonai/office-compile':
         specifier: workspace:*
         version: link:../../packages/office-compile
+      '@vatsonai/office-read':
+        specifier: workspace:*
+        version: link:../../packages/office-read
       '@vatsonai/office-render':
         specifier: workspace:^
         version: link:../../packages/office-render
@@ -300,9 +303,6 @@ importers:
       jszip:
         specifier: ^3.10.2
         version: 3.10.2
-      pptxgenjs:
-        specifier: 4.0.1
-        version: 4.0.1
       wasm-xlsxwriter:
         specifier: 0.13.2
         version: 0.13.2
@@ -310,6 +310,12 @@ importers:
       '@types/node':
         specifier: ^22.15.0
         version: 22.20.5
+      image-size:
+        specifier: ^2.0.3
+        version: 2.3.0
+      pptxgenjs:
+        specifier: 4.0.1
+        version: 4.0.1
       tsup:
         specifier: ^9.0.0
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.34)(typescript@5.9.3)(yaml@2.9.1)

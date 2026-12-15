@@ -1,9 +1,10 @@
 {
-  "title": "Vatson Office",
+  "title": "v-office",
   "pages": [
     "index",
     "getting-started",
     "---Guides---",
+    "eve-use-case",
     "templates",
     "reading",
     "editing",
