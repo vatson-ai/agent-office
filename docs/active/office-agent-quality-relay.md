@@ -107,6 +107,7 @@
 - 2026-12-15, iteration 3, `acf2d8b`. Finished backlog 4. Added the local gallery and verified all six files and 17 common-render images. Backlog 5 is next.
 - 2026-12-15, iteration 4, `41c0bfc`. Finished backlog 5. Corrected and regenerated the editable README and docs samples, verified the formulas and figures, and reviewed the rendered files. Backlog 6 is next.
 - 2026-12-15, iteration 5, `0ffa92d`. Finished backlog 6. Added full-coverage scorecard evidence and verified three seeded visual defects. Backlog 7 is next.
+- 2026-12-15, iteration 6, `bc67d8e`. Finished backlog 7. Added optional Word design controls and verified editable content, default compatibility and all eight rendered pages. Backlog 8 is next.
 
 ## Landed
 
