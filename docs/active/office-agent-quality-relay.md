@@ -1,6 +1,6 @@
 # Office creator quality relay
 
-**Mission.** Build the best editable Office creator we can for agents, especially eve and Vatson. Target the quality of carefully authored Word, Excel and PowerPoint documents. The founder rejected the current examples as visually weak and requested an identical-prompt library versus independent-tools comparison.
+**Mission.** Build the best editable Office creator we can for agents, especially eve and Vatson Office. Target the quality of carefully authored Word, Excel and PowerPoint documents. The founder rejected the current examples as visually weak and requested an identical-prompt library versus independent-tools comparison.
 
 **Run.** 2026-12-15. Duration 12 hours from launch. Branch `feat/office-agent-quality-relay`, worktree `/private/tmp/voffice-relay-1215`. Started from origin/main `c462b3a`, then fast-forwarded the already prepared integration `6f09d6d` (PRs #48/#49 and render evidence). Draft PR https://github.com/vatson-ai/vOffice/pull/50.
 
@@ -12,13 +12,15 @@
 
 - No routine questions during the run; founder is asleep. Record blockers here and continue independent work.
 - npm 0.3.0 was published successfully through OIDC at https://github.com/vatson-ai/vOffice/actions/runs/49413712285. 0.3.1 remains unpublished; PRs #48 and #49 contain pending docs/security fixes. Main pushes were rejected by GitHub rules. No bypass or merge authorized for this relay.
-- Current GitHub repo is vatson-ai/vOffice; v-office rename remains pending. New office-spec trust grant was created, the other nine new-name grants and rename are not completed. Existing vOffice grants remain. Do not perform auth/publish/rename work during this quality relay.
+- The public GitHub repository is vOffice; v-office rename remains pending. New office-spec trust grant was created, the other nine new-name grants and rename are not completed. Existing repository grants remain. Do not perform auth/publish/rename work during this quality relay.
 - Full original private history and logo approval remain separate. Do not force-push or import private source history.
+- Independent reference preflight found cached managed Node 24.19.0, Python 3.12 and LibreOfficeDev. The managed Node runtime imported artifact-tool 2.8.59 and exposed Workbook, SpreadsheetFile and Presentation. The named dependency-loader tool and command were absent. Spreadsheet instructions document the cache fallback. Check the presentation and Word runtime contract before authoring those references.
 - No Notion connector was available at launch; the pending record below must not be reported as synced.
 
 ## Health
 
-- Relay stopped at founder request after startup failed: configured CLI model gpt-6.3-astra is not available for this ChatGPT CLI account. No worker implementation commits were produced. STOP is present; inspect .loop/status and confirm no prior worker before resuming. Preserve the nearly full remaining 12-hour budget and existing logs. Permission bypass was not enabled.
+- On 2026-12-15 the founder resumed the supervised relay. The prior supervisor exited after 79 seconds. The STOP marker was archived, and the gpt-6.2-sol preflight passed. This run uses that model with automatic approval review.
+- Before recovery, the relay stopped at founder request after startup failed: configured CLI model gpt-6.3-astra is not available for this ChatGPT CLI account. No worker implementation commits were produced. The original STOP and CLI failure are historical. Permission bypass was not enabled.
 
 - Inherited integration at 6f09d6d previously passed build/docs build/README typecheck. 0.3.1 packed-consumer tests previously passed and audit was clean; rerun in this worktree before relying on them.
 - Fresh relay dependency installation completed with Node 24 and the frozen lockfile; log /private/tmp/voffice-relay-install.log. Initial sandbox network failure was retried with approved network access.
@@ -28,7 +30,7 @@
 
 - Read .claude/relay.md. Never merge, push protected branches, publish packages, rename the repo, touch production, provision paid services or send external messages. Branch pushes/draft PR updates are authorized.
 - No permission bypass. Automatic approval review rejection is a blocker; record the reason, then choose another in-scope unit. No questions to the sleeping founder.
-- Always assert branch in the same commit command, add explicit paths, never discard others' changes. Do not touch the private Clausis checkout or other worktrees.
+- Always assert branch in the same commit command, add explicit paths, never discard others' changes. Do not touch the private application checkout or other worktrees.
 - No new code comments; keep existing unrelated comments. Frozen API meanings and existing package names/import paths stay compatible. Additive fields/new APIs preferred.
 - The current editable OOXML stack is a starting point, not a sacred architecture. Use a short measured spike before replacing a backend. Compare quality, editability, latency, dependencies and migration costs; do not leave multiple half-built engines.
 - Every factual claim comes from supplied data or is labelled as an assumption. Service share is 111/242 =45.87%; sample growth/margin baselines are unsupported. Both comparison arms must use the same corrected facts.
@@ -41,8 +43,8 @@
 
 ## Backlog
 
-- [ ] 1. Freeze shared briefs and numerical source JSON from scripts/samples.mjs for the policy, H1 2027 cash plan and five-slide Harbor Bikes deck. Recalculate 111/242 service share and remove or clearly label unsupported prior-period/margin claims consistently for both methods. Check exact content parity.
-- [ ] 2. Install public @vatsonai packages at 0.3.0 in an isolated consumer. Build the first three editable files with the library. Record installed versions, dependency audit and exact authoring inputs. Do not silently substitute workspace builds.
+- [x] 1. Freeze shared briefs and numerical source JSON from scripts/samples.mjs for the policy, H1 2027 cash plan and five-slide Harbor Bikes deck. Recalculate 111/242 service share and remove or clearly label unsupported prior-period/margin claims consistently for both methods. Check exact content parity.
+- [x] 2. Install public Office packages at 0.3.0 in an isolated consumer. Build the first three editable files with the library. Record installed versions, dependency audit and exact authoring inputs. Do not silently substitute workspace builds.
 - [ ] 3. Create three independent reference files with the available document, spreadsheet and presentation skills/tools using the identical brief/data. Read their SKILL.md and obey runtime rules. If the managed runtime is unavailable, state that precisely and do not claim a native-tool comparison occurred. Complete the best honestly labelled independent reference possible within available tools.
 - [ ] 4. Render all six files, inspect every page/sheet/slide, and produce a local side-by-side HTML gallery plus concise findings and downloadable editable files. Keep public baseline, independent reference and improved candidate distinct. Gate facts/formulas/editability separately from visual judgment.
 - [ ] 5. Fix sample factual inconsistencies in scripts/samples.mjs with independently derived totals and shares; regression-test source facts and regenerate the shown samples.
@@ -65,6 +67,14 @@
 - [ ] 22. Improve agent guidance to permit useful derived summaries and calculated conclusions while rejecting invented facts. Verify exact briefs, full coverage and no fabricated baseline numbers.
 - [ ] 23. Add bounded document/deck content summaries and first-class layout repair operations where absent. Preserve unrelated OOXML parts, charts and formulas; render seeded fixes.
 - [ ] 24. Prove eve create-save-preview-attachment delivery and expose a quality report separating engine baseline, agent-generated result and independent reference. Verify hashes/media types, include English/Hungarian and missing-data cases where time permits.
+- [ ] 25. Align deck action-list owner and due-date fields to common columns while preserving long names and dates. The public Harbor Bikes baseline shows the due date starting at three distinct positions.
+
+## Comparison evidence
+
+- Iteration 1 froze the shared source and verified public 0.3.0 outputs with independent Decimal calculations, native OOXML checks and inspection of all seven 150 DPI images. See [the comparison evidence and reproduction commands](../assets/office-quality-relay/README.md).
+- Node 24 workspace build, compiler and renderer typecheck, and 338 compiler plus 117 renderer tests passed with at most two Vitest workers. The initial compiler test run raised nine missing Poppler sibling errors. Using the full local Poppler suite resolved them while keeping managed LibreOffice for the tests.
+- The three public files use original 0.3.0 npm tarballs with no overrides. Capture the reference files with the same shared data and distinguish rendering evidence from end-user application behavior.
+- A second isolated install reproduced the exact lockfile and all seven PNGs byte-for-byte. npm 11's clean-install check rejected the missing optional IronCalc musl entries. The documented reproduction verifies that a normal install leaves the lockfile unchanged.
 
 ## Iteration log
 
@@ -74,4 +84,4 @@
 
 ## Notion (pending)
 
-Task: Office agent creator quality — 12-hour relay. Why: founder rejected sample design and wants parity with carefully authored documents, especially for eve and Vatson. Work: same-brief six-file comparison, evidence-driven library and agent-loop improvements. Verification: record commands, actual rendered screenshots and editable artifacts per iteration. Links: this ledger, draft PR (added on creation), commits and docs/assets/office-quality-relay/. Status: in progress; not recorded in Notion. Open: release/rename/auth, any inaccessible reference runtime, final founder visual review.
+Task: Office agent creator quality — 12-hour relay. Why: founder rejected sample design and wants parity with carefully authored documents, especially for eve and Vatson Office. Work: same-brief six-file comparison, evidence-driven library and agent-loop improvements. Verification: record commands, actual rendered screenshots and editable artifacts per iteration. Links: this ledger, draft PR (added on creation), commits and docs/assets/office-quality-relay/. Status: in progress; not recorded in Notion. Open: release/rename/auth, any inaccessible reference runtime, final founder visual review.

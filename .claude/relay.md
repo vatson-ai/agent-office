@@ -1,6 +1,6 @@
 # Office quality relay gates
 
-Use Node 24, selected with `npx -y -p node@24 -c '<command>'` when the shell default is older. Install with `pnpm install --frozen-lockfile`. This is the public Office repository, not the private Clausis monorepo.
+Use Node 24, selected with `npx -y -p node@24 -c '<command>'` when the shell default is older. Install with `pnpm install --frozen-lockfile`. This is the public Office repository, not the private application monorepo.
 
 ## Each implementation iteration
 
