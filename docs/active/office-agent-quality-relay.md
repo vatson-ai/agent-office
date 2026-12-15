@@ -38,6 +38,10 @@
 
 - **Saved artifact QA.** Three offline regressions exercised DOCX, XLSX, PPTX and CSV produced through Office tools. The grade rejects a truncated archive, a readable Word file missing the requested body title, CSV substituted for a deck, and a stale numeric formula cache. Five rendered files cover 16 PDF pages and 16 PNGs at 150 DPI. The stale and correct budget-variance PNGs are pixel-identical because LibreOffice recalculated the unchanged formula. The altered Word title is visible on page one, while page two is pixel-identical. OOXML validation passed across 140 XML parts. [Word and Excel renders](/private/tmp/voffice-relay-iter10/qa/documents.png) · [Deck renders](/private/tmp/voffice-relay-iter10/qa/slides.png).
 
+2026-12-15 at `93dbc1e`. Node 24.24.0. Office-edit, office-tools and eve builds and typechecks passed. Vitest passed 66 office-edit tests, 38 office-tools tests and 23 eve edit, preview and guidance tests with at most two workers. Docs generation check, typecheck and Webpack build passed, along with registry, code, name, repo and secret gates. Initial attempts exposed an invalid document build option, an unescaped guide string and a guide mirror mismatch. Removed the unsupported option and kept the repair instructions in the preview and tool description. [Gate logs](/private/tmp/voffice-relay-iter11/status.tsv).
+
+- **Word render QA.** The shared tools reported a 90% empty last page and offered body paragraph 6. The saved repair went from two rendered pages to one. All three PNGs were inspected and matched pixel-for-pixel on rerun. Extracted text matched, 20 archive entries stayed byte-identical and both editable DOCX files passed validation across 38 XML parts. [Word repair evidence](../assets/office-quality-relay/word-page-repair/report.md).
+
 ## Standing rules
 
 - Read .claude/relay.md. Never merge, push protected branches, publish packages, rename the repo, touch production, provision paid services or send external messages. Branch pushes/draft PR updates are authorized.
@@ -56,7 +60,7 @@
 ## Backlog
 
 - [ ] **P0.** Re-run the blocked gates in an authorized environment with npm registry and loopback access. Verify the fixture-agent eval including the scripted saved-file hook, MCP HTTP tests, full OOXML test-output gate, default docs build, packed consumers and production audit. Run the live quality lane only with an authorized provider budget.
-- [ ] 9, 23. Add Word render-review-repair for a seeded pagination defect and bounded Word/deck summaries and repair operations. Render the repair and preserve text, numbering, charts, formulas and unrelated OOXML.
+- [ ] 23. Add bounded Word and deck review summaries and extend the repairs beyond standalone Word page breaks. Render a targeted deck repair and preserve unchanged slide text, charts, tables and unrelated OOXML.
 - [ ] 17, 24. Prove eve create-save-preview-repair-attachment delivery. Bound repairs, fail on severe findings and match reviewed and attached bytes by hash and media type. Compare actual agent results with the engine and independent fixtures. Cover English/Hungarian and missing data as time permits.
 - [ ] 18, 19. Tell agents which findings are structural estimates and which pages were visually checked or omitted. Provide continuation and ensure a defect on slide nine cannot pass after only six inspected slides.
 - [ ] 26, 27, 29. Verify workbook chart caches separately from live bindings and show default print coverage per worksheet alongside the full-sheet view. Catch a chart split before May and test hidden sheets, multi-page sheets and print areas.
@@ -68,6 +72,7 @@
 - [ ] 31. Evaluate spanning empty adjacent cells for Word totals labels. Cover several numeric columns and intervening populated cells before changing the layout.
 - [ ] 32. Make the EUR fixture's first two approval bands disjoint where the supplied rules authorize tiering. Check the treatment of exactly 500 EUR, 500.01 EUR, 5,000 EUR and 5,000.01 EUR in the editable table and render. The current “Up to” wording overlaps.
 - [ ] 33. Grade saved Word headers and footers in their own regions. The altered fixture renders a 2025 body title under a repeated 2026 header, while current saved-text coverage checks the body. Seed a wrong header on an otherwise correct file and require a failure.
+- [ ] 34. Make Word break candidates distinguishable when several manual breaks exist. Candidates currently give body paragraph numbers and a count of omitted matches. Seed two intentional breaks and one erroneous break, expose neighboring heading text and verify that the intended boundaries survive repair.
 - [ ] BLOCKED: live gallery layout needs a working browser. Desktop Office edit/save and Word pagination need Microsoft Office. Static links and LibreOffice captures are available.
 
 ## Landed
@@ -87,6 +92,7 @@
 - Iteration 8. Reconciled and compacted the ledger and reran the serial gates at `0d8512f`. See Health for the results.
 - Iteration 9, `0b97468`. Completed item 28 in the [receipt rule review](../assets/office-quality-relay/expense-receipts/report.md). Three editable policies and six inspected pages confirm five receipt edits and preserve the other rules. The frozen comparison is byte-identical. Use the same receipt condition in each place an employee acts on it. Item 16 is next while P0 is blocked.
 - Iteration 10, `1f4630c`. Built item 16. The local fixture-agent eval grades the sandbox file at turn end and records SHA-256, byte count, text coverage and saved formula results. Corrupt and stale bytes failed offline. Test raw caches alongside renders because the renderer can recalculate them. P0 tracks runtime proof. Items 9 and 23 are next.
+- Iteration 11, `93dbc1e`. Completed item 9 and the standalone Word break portion of item 23. The [seeded and repaired DOCX files](../assets/office-quality-relay/word-page-repair/report.md) verify a two-to-one page reduction through the shared tools. A sparse render establishes the symptom. Confirm the manual break before editing because a document can have intentional breaks. Finish item 23 next while P0 is blocked.
 
 ## Notion (pending)
 
