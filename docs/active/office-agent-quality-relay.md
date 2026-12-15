@@ -51,7 +51,7 @@
 - [x] 3. Create three independent reference files with the available document, spreadsheet and presentation skills/tools using the identical brief/data. Read their SKILL.md and obey runtime rules. If the managed runtime is unavailable, state that precisely and do not claim a native-tool comparison occurred. Complete the best honestly labelled independent reference possible within available tools.
 - [x] 4. Render all six files, inspect every page/sheet/slide, and produce a local side-by-side HTML gallery plus concise findings and downloadable editable files. Keep public baseline, independent reference and improved candidate distinct. Gate facts/formulas/editability separately from visual judgment.
 - [x] 5. Fix sample factual inconsistencies in scripts/samples.mjs with independently derived totals and shares; regression-test source facts and regenerate the shown samples.
-- [ ] 6. Improve scorecard evidence in scripts/scorecard/run.ts to readable resolution, all-page coverage and honest structural-versus-visual reporting. Seed tiny type, whitespace and alignment defects; record which require human judgment.
+- [x] 6. Improve scorecard evidence in scripts/scorecard/run.ts to readable resolution, all-page coverage and honest structural-versus-visual reporting. Seed tiny type, whitespace and alignment defects; record which require human judgment.
 - [ ] 7. Add optional document design controls to office-spec/document.ts and office-compile/docx/compile.ts for typography, margins, heading rhythm and title presentation. Keep existing API/default contracts stable. Render policy and long-report regressions.
 - [ ] 8. Improve DOCX tables: deliberate widths/padding, readable body, repeated headers and safe page flow. Verify long tables, heading-orphans and preserved text/numbering in actual rendered files.
 - [ ] 9. Add document render-review-repair support alongside current deck/workbook review. A seeded page-break defect must produce actionable findings and repair without losing content.
@@ -74,6 +74,7 @@
 - [ ] 26. Check exported workbook chart caches and live range bindings separately in the scorecard. An independent draft contained the correct formulas and chart links but had zero cached points, which left the chart area blank in the sheet preview.
 - [ ] 27. Check the default print PDF as well as a full-sheet preview in workbook review. The reference fits in the full-sheet capture but its default portrait export splits the table and linked chart before May. Add a regression for the split and report the affected range or drawing.
 - [ ] 28. Clarify the expense sample's receipt instructions. The procedure says to keep and attach every receipt while the spending table requires an office-supply receipt only above $25. Verify the revised procedure against all receipt rules in a candidate and retain the original comparison captures.
+- [ ] 29. Report workbook print coverage by worksheet. The scorecard cash plan has two PDF pages for Inputs and Plan, while the coverage table gives only a total. Use fixtures with a sheet spanning two pages, a hidden sheet and a restricted print area to verify the reported coverage.
 
 ## Comparison evidence
 
@@ -91,6 +92,9 @@
 - Iteration 4 regenerated the [repository samples and their previews](../assets/office-quality-relay/README.md#corrected-repository-samples) from the frozen source using workspace 0.3.1. Independent Decimal and native OOXML checks passed for the samples and both comparison arms. The checker rejected an injected gross-margin claim and a hardcoded materials formula whose default cache was still correct.
 - LibreOffice recalculation of a test copy at 40% materials changed June cash and the chart cache to $120,948.83. At 38%, the original closes at $127,847.13. All seven source fixture renders and the README strip were visually inspected from 150 DPI source renders. The worksheet fits on one page, and the deck shows $242k revenue and 45.87% service share. The revised KPI panels still have excess vertical space.
 - Node 24 serial workspace build, compiler and renderer typechecks, 338 compiler and 117 renderer tests with two workers, docs generation/typecheck/Webpack build, and the code, naming, repository and secret gates passed. OOXML validation passed across 132 XML parts of the saved samples. The shell's older Python rejected the checker's existing match syntax. Managed Python 3.12 passed. The Word output differences were limited to timestamps, so the existing Word files were retained.
+- Iteration 5 saved [three editable visual seeds and all five 150 DPI previews](../assets/office-quality-relay/scorecard-seeds/report.md). All nine regular briefs passed the automated gate. All five existing defect seeds failed for their expected reasons, and the three visual seeds passed. PNG and PDF text coverage matched across all 33 pages. A Poppler wrapper that returned only page one of the three-page Word fixture triggered the coverage failure and exit 3.
+- Inspected all 33 pages in contact sheets and each new seed at native resolution. The 6 pt workbook approval instruction and the misplaced Word paragraph need visual judgment. The sparse-page advisory found the interrupted procedure on page 2 and its short continuation on page 3. Low text coverage alone cannot determine whether a break is warranted.
+- Node 24 serial workspace build, scorecard and renderer typechecks, 117 renderer tests with two workers, docs generation/typecheck/Webpack build, and code, naming, repository, workflow and secret checks passed. ECMA-376 and semantic validation passed for all three saved seeds across 48 XML parts. The Ubuntu scorecard workflow has local equivalent coverage and awaits a hosted run.
 
 ## Iteration log
 
@@ -99,6 +103,7 @@
 - 2026-12-15, iteration 2, `83ded90`. Finished backlog 3. Captured the three editable independent references and seven reviewed previews. Both arms passed source parity and OOXML validation. Backlog 4 is next.
 - 2026-12-15, iteration 3, `acf2d8b`. Finished backlog 4. Added the local gallery and verified all six files and 17 common-render images. Backlog 5 is next.
 - 2026-12-15, iteration 4, `41c0bfc`. Finished backlog 5. Corrected and regenerated the editable README and docs samples, verified the formulas and figures, and reviewed the rendered files. Backlog 6 is next.
+- 2026-12-15, iteration 5. Finished backlog 6. Added full-coverage scorecard evidence and verified three seeded visual defects. Backlog 7 is next.
 
 ## Landed
 

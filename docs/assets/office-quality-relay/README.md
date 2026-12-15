@@ -135,3 +135,18 @@ for arm in public-0.3.0 independent; do
   "$tools/pdftoppm" -r 150 -png "$work/$arm/full-sheet/cash-plan.pdf" "$work/$arm/cash-plan-sheet"
 done
 ```
+
+## Scorecard visual seeds
+
+The [seeded scorecard report](scorecard-seeds/report.md) links to the three editable fixtures and five 150 DPI PNGs reviewed in iteration 5. All three pass the automated gate. The sparse-page advisory flags pages 2 and 3 of the claims procedure. The 6 pt approval instruction and right-aligned Word paragraph require visual review to identify the defects.
+
+Use Node 24 and the LibreOffice path above. Set `OFFICE_SOFFICE_PATH` to that executable and `OFFICE_PDFTOPPM_PATH` to the `pdftoppm` in a full Poppler installation with `pdftotext` in the same directory. From the repository root, render the three visual seeds to a new directory.
+
+```sh
+evidence=$(mktemp -d)
+node scripts/scorecard/run.ts --seeded \
+  --only seeded-tiny-type,seeded-whitespace,seeded-alignment \
+  --out "$evidence/report.md" --pngs "$evidence" --files "$evidence"
+```
+
+The full `--seeded` run exits 1 when the five automated defect seeds fail for their expected reasons and the visual seeds match their expected automated results. An unexpected seeded result exits 3. The regular and seeded CI reports link every PDF page preview and the editable file used to render it.
