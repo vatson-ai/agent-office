@@ -23,6 +23,7 @@ import {
   nearEmptyPages,
   OFF_CENTRE_MAX_IN,
   pdfWords,
+  previewFile,
   renderToPngs,
   scanDeckLayout,
   scanWorkbookLayout,
@@ -46,6 +47,8 @@ export interface BriefScore {
   formulaErrors: number | null;
   charts: number;
   expectCharts: number;
+  chartCacheIssues: number | null;
+  chartBindingIssues: number | null;
   /** Compiler findings that say a text does not fit its box. */
   overflow: number;
   /** Decks and documents: words (5+ letters) never drawn whole, so broken across lines or cut. */
@@ -124,6 +127,8 @@ export async function scoreBrief(brief: Brief, tools: OfficeTools, pngDir?: stri
     formulaErrors: null,
     charts: 0,
     expectCharts: brief.expectCharts,
+    chartCacheIssues: null,
+    chartBindingIssues: null,
     overflow: 0,
     brokenWords: [],
     offBox: [],
@@ -193,6 +198,11 @@ export async function scoreBrief(brief: Brief, tools: OfficeTools, pngDir?: stri
   }
   const zip = await JSZip.loadAsync(bytes);
   score.charts = await countCharts(zip);
+  if (kind === "xlsx") {
+    const { findings } = await previewFile(bytes, { kind });
+    score.chartCacheIssues = findings.filter((f) => f.id === "chart-cache-mismatch").length;
+    score.chartBindingIssues = findings.filter((f) => f.id === "chart-binding-broken").length;
+  }
   score.foreignLang = await foreignLangTags(zip, score.locale);
   score.flatLines = (await flatLineCharts(bytes)).length;
   score.pieLegendGaps = kind === "pptx" ? (await detachedPieLegends(bytes)).length : 0;
@@ -242,6 +252,8 @@ export async function scoreBrief(brief: Brief, tools: OfficeTools, pngDir?: stri
   if (!score.valid) why.push("package invalid");
   if (score.formulaErrors) why.push(`${score.formulaErrors} formula errors`);
   if (score.charts < brief.expectCharts) why.push(`${score.charts}/${brief.expectCharts} native charts`);
+  if (score.chartCacheIssues) why.push(`${score.chartCacheIssues} workbook chart series with stale or missing cached points`);
+  if (score.chartBindingIssues) why.push(`${score.chartBindingIssues} broken workbook chart series bindings`);
   if (score.pages === 0) why.push("no rendered pages");
   if (score.overflow) why.push(`${score.overflow} texts do not fit`);
   if (score.brokenWords.length) why.push(`broken words: ${score.brokenWords.slice(0, 4).join(", ")}`);
@@ -271,8 +283,8 @@ export function scorecardMarkdown(rows: readonly BriefScore[], reportDir = ".", 
     "",
     "Hand-written fixtures compiled and rendered with LibreOffice. The automated gate covers package checks and selected rendered text and geometry signals. Full visual review requires a reviewer.",
     "",
-    "| Brief | Format | Locale | Valid file | Formulas (errors) | Native charts | Text that does not fit | Broken words / off box | Clipped / ### | Language tags | Flat lines / pie gaps / off-centre | Headings / numbering | Weak prose per 1,000 words | Automated gate |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Brief | Format | Locale | Valid file | Formulas (errors) | Native charts | Chart cache / binding issues | Text that does not fit | Broken words / off box | Clipped / ### | Language tags | Flat lines / pie gaps / off-centre | Headings / numbering | Weak prose per 1,000 words | Automated gate |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
   ];
   const body = rows.map((r) => {
     const w = r.word;
@@ -283,6 +295,7 @@ export function scorecardMarkdown(rows: readonly BriefScore[], reportDir = ".", 
       r.valid ? "yes" : "no",
       r.formulas === null && r.formulaErrors === null ? "-" : `${r.formulas ?? "-"} (${r.formulaErrors ?? "-"})`,
       `${r.charts}/${r.expectCharts}`,
+      r.chartCacheIssues === null ? "-" : `${r.chartCacheIssues} / ${r.chartBindingIssues}`,
       String(r.overflow),
       r.format === "workbook" ? "-" : `${n0(r.brokenWords)} / ${r.format === "deck" ? n0(r.offBox) : "-"}`,
       r.format === "workbook" ? `${n0(r.clipped)} / ${r.hashes ?? "-"}` : "-",

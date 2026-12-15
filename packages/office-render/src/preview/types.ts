@@ -34,6 +34,14 @@ export interface PreviewImage {
   height: number;
 }
 
+export interface PreviewImageCoverage {
+  unit: "slide" | "page";
+  total: number;
+  basis: "file" | "approximate" | "libreoffice";
+  omitted: number;
+  nextPages?: string;
+}
+
 export interface PreviewResult {
   kind: PreviewKind;
   level: PreviewLevel;
@@ -52,6 +60,7 @@ export interface PreviewResult {
   outline: string[];
   findings: PreviewFinding[];
   images: PreviewImage[];
+  imageCoverage?: PreviewImageCoverage;
   /** Milliseconds per stage, e.g. `{ measure: 40, render: 3100 }`. */
   timings: Record<string, number>;
 }

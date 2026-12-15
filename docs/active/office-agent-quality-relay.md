@@ -18,6 +18,9 @@
 - In-app browser discovery returned no available browser. The local headless Chrome process exited 133 after reporting macOS power notification and DNS configuration errors. Gallery verification covered HTML nesting, navigation targets, six download paths, and all 17 image paths and dimensions. Live browser layout remains unverified.
 - No Notion connector was available at launch; the pending record below must not be reported as synced.
 - Iteration 9 confirmed npm registry DNS still returns `ENOTFOUND`. Iteration 10 confirmed the compiled eve eval still cannot bind `127.0.0.1` (`EPERM`). Live saved-file grading and the scripted turn that exercises its hook remain unverified. P0 needs an authorized environment with registry and loopback access.
+- Iteration 12 verified the code and evidence locally. Git could not create `/private/tmp/voffice-1214/.git/worktrees/voffice-relay-1215/index.lock` (`Operation not permitted`). The branch assertion passed and neither staging nor a commit completed. The code, evidence and this ledger update are in the worktree. Record the actual hash once a session with write access to this worktree's Git metadata commits them.
+- Iteration 13 reproduced the same index-lock denial when recovering iteration 12 and when staging both verified iterations after the final gates. Both changes remain unstaged in the worktree. The eve runtime and live comparison for items 17 and 24 still depend on P0.
+- Iteration 14 asserted the relay branch and attempted to stage the three verified iterations by explicit path. Git again failed to create the worktree's `index.lock` with `Operation not permitted`. All three iterations, including the Excel chart evidence and ledger, remain unstaged. The current HEAD is `0cc5a2d`.
 
 ## Health
 
@@ -42,6 +45,18 @@
 
 - **Word render QA.** The shared tools reported a 90% empty last page and offered body paragraph 6. The saved repair went from two rendered pages to one. All three PNGs were inspected and matched pixel-for-pixel on rerun. Extracted text matched, 20 archive entries stayed byte-identical and both editable DOCX files passed validation across 38 XML parts. [Word repair evidence](../assets/office-quality-relay/word-page-repair/report.md).
 
+2026-12-15, iteration 12 on top of `0cc5a2d`. Office-edit, office-tools and eve build and typecheck passed. Vitest passed 67 office-edit, 40 office-tools and 23 eve tests with at most two workers. Docs generation check, typecheck and Webpack build, registry and code/name/repo/secret gates passed. An initial eve guidance test caught an accidental workbook description change. The code gate initially interpreted a helper named `fit` as a focused test. Both gates passed after correction. [Gate logs](/private/tmp/voffice-relay-iter12/status.tsv).
+
+- **PowerPoint render QA.** The shared tools identified the clipped caption on slide 2 and the repaired copy cleared both findings. Six 1,400 px renders covered both decks and matched the confirmation run. The only changed pixels are in the caption. Only its horizontal offset changed, 57 archive entries matched byte for byte, and both decks and embedded workbooks passed validation across 100 XML parts. [Editable decks and render evidence](../assets/office-quality-relay/deck-text-box-repair/report.md).
+
+2026-12-15, iteration 13 on top of `0cc5a2d`. Office-render, office-tools and eve build and typecheck passed. Vitest passed 118 office-render, 40 office-tools and 18 targeted eve tests with at most two workers. Docs generation check, typecheck and Webpack build, registry and code/name/repo/secret gates passed. The first run exposed a stale eve guide mirror and an incorrect read adapter in the evidence script. Both passed after correction. [Gate logs](/private/tmp/voffice-relay-iter13/status.tsv).
+
+- **Preview render QA.** Inspected all nine deck images and both Word pages, with byte-identical confirmation renders. The first deck preview reported six images and an error on slide 9. The next range returned slides 7–9 and showed the clipped caption. The eight exported pages from the deck with its first slide hidden matched the corresponding original slides pixel for pixel. Validation covered five Office packages and 167 XML parts with zero errors and warnings. [Editable fixtures and renders](../assets/office-quality-relay/preview-image-coverage/report.md).
+
+2026-12-15, iteration 14 on top of `0cc5a2d`. Office-render and office-tools builds and typechecks passed. Vitest passed 126 office-render and 40 office-tools tests with at most two workers. Scorecard typecheck and all three workbook briefs passed. Docs generation check, typecheck and Webpack build, registry and code/name/repo/secret gates passed. The optional Biome format command found no files because this repo disables its formatter. The first evidence attempts exposed a ZIP glob and the independent workbook's prefixed SpreadsheetML. The final evidence run and schema and semantic validation passed across 42 XML parts. [Gate logs](/private/tmp/voffice-relay-iter14/status.tsv).
+
+- **Excel chart QA.** Inspected four scorecard PDF images and four baseline and seeded preview images. The saved chart check caught the missing May and stale June values. The print images were byte-identical. Both comparison workbooks cleared the chart check. [Editable seed and renders](../assets/office-quality-relay/workbook-chart-cache/report.md).
+
 ## Standing rules
 
 - Read .claude/relay.md. Never merge, push protected branches, publish packages, rename the repo, touch production, provision paid services or send external messages. Branch pushes/draft PR updates are authorized.
@@ -60,10 +75,11 @@
 ## Backlog
 
 - [ ] **P0.** Re-run the blocked gates in an authorized environment with npm registry and loopback access. Verify the fixture-agent eval including the scripted saved-file hook, MCP HTTP tests, full OOXML test-output gate, default docs build, packed consumers and production audit. Run the live quality lane only with an authorized provider budget.
-- [ ] 23. Add bounded Word and deck review summaries and extend the repairs beyond standalone Word page breaks. Render a targeted deck repair and preserve unchanged slide text, charts, tables and unrelated OOXML.
-- [ ] 17, 24. Prove eve create-save-preview-repair-attachment delivery. Bound repairs, fail on severe findings and match reviewed and attached bytes by hash and media type. Compare actual agent results with the engine and independent fixtures. Cover English/Hungarian and missing data as time permits.
-- [ ] 18, 19. Tell agents which findings are structural estimates and which pages were visually checked or omitted. Provide continuation and ensure a defect on slide nine cannot pass after only six inspected slides.
-- [ ] 26, 27, 29. Verify workbook chart caches separately from live bindings and show default print coverage per worksheet alongside the full-sheet view. Catch a chart split before May and test hidden sheets, multi-page sheets and print areas.
+- [x] 23. Added bounded Word and deck review summaries and verified a targeted PowerPoint repair that preserves native text, chart and table data. Code and evidence verified locally, Git commit blocked as noted under For the founder.
+- [ ] 17, 24. Blocked on P0 for eve runtime proof. Prove eve create-save-preview-repair-attachment delivery. Bound repairs, fail on severe findings and match reviewed and attached bytes by hash and media type. Compare actual agent results with the engine and independent fixtures. Cover English/Hungarian and missing data as time permits.
+- [x] 18, 19. Report per-call Word and PowerPoint image coverage, provide a continuation range and label structural and render findings. Verified the first six-image batch still flags a defect on slide nine. Code and evidence verified locally, Git commit blocked as noted under For the founder.
+- [x] 26. Check saved numeric chart caches against their local source cells and report broken series bindings separately in preview and scorecard. Verified with seeded and unmodified editable workbooks. Git commit blocked as noted under For the founder.
+- [ ] 27, 29. Show default print coverage per worksheet alongside the full-sheet view. Catch a chart split before May and test hidden sheets, multi-page sheets and print areas.
 - [ ] 10, 11. Add optional workbook row heights and use actual dimensions for chart placement. Render unequal columns and custom rows with native formulas and charts inside print bounds.
 - [ ] 12, 20. Build a financial workbook recipe with separate inputs and formula-backed outputs. Changing growth must update outputs and chart caches without losing layout findings during recalculation.
 - [ ] 13, 14, 25. Improve deck chart and stat proportions and align action owners/dates. Flag unreadable density and verify a two-slide repair that retains every fact. Render long titles and labels, one/two stats and both aspect ratios.
@@ -73,6 +89,10 @@
 - [ ] 32. Make the EUR fixture's first two approval bands disjoint where the supplied rules authorize tiering. Check the treatment of exactly 500 EUR, 500.01 EUR, 5,000 EUR and 5,000.01 EUR in the editable table and render. The current “Up to” wording overlaps.
 - [ ] 33. Grade saved Word headers and footers in their own regions. The altered fixture renders a 2025 body title under a repeated 2026 header, while current saved-text coverage checks the body. Seed a wrong header on an otherwise correct file and require a failure.
 - [ ] 34. Make Word break candidates distinguishable when several manual breaks exist. Candidates currently give body paragraph numbers and a count of omitted matches. Seed two intentional breaks and one erroneous break, expose neighboring heading text and verify that the intended boundaries survive repair.
+- [ ] 35. Seed a clipped caption whose recovered position intersects another object. The first workshop render showed that clearing the edge finding leaves alignment to check. Test a repair against both slide bounds and occupied space, and report when it needs a manual choice.
+- [ ] 36. Map rendered pages back to original slide IDs when LibreOffice skips hidden slides. The iteration 13 hidden cover shifted every PDF page by one. Test a hidden slide in the middle and multiple hidden slides so render measurements can safely apply to the visible slides.
+- [ ] 37. Compare saved chart category labels and series bindings with the requested rows and columns. Seed a one-month binding shift with an internally consistent cache so a valid but incorrect range fails.
+- [ ] 38. Compare approximate sheet text clipping with print. The baseline image cuts “Materials as a share of sales” in A6 despite the whole label appearing in the print image.
 - [ ] BLOCKED: live gallery layout needs a working browser. Desktop Office edit/save and Word pagination need Microsoft Office. Static links and LibreOffice captures are available.
 
 ## Landed
@@ -93,6 +113,10 @@
 - Iteration 9, `0b97468`. Completed item 28 in the [receipt rule review](../assets/office-quality-relay/expense-receipts/report.md). Three editable policies and six inspected pages confirm five receipt edits and preserve the other rules. The frozen comparison is byte-identical. Use the same receipt condition in each place an employee acts on it. Item 16 is next while P0 is blocked.
 - Iteration 10, `1f4630c`. Built item 16. The local fixture-agent eval grades the sandbox file at turn end and records SHA-256, byte count, text coverage and saved formula results. Corrupt and stale bytes failed offline. Test raw caches alongside renders because the renderer can recalculate them. P0 tracks runtime proof. Items 9 and 23 are next.
 - Iteration 11, `93dbc1e`. Completed item 9 and the standalone Word break portion of item 23. The [seeded and repaired DOCX files](../assets/office-quality-relay/word-page-repair/report.md) verify a two-to-one page reduction through the shared tools. A sparse render establishes the symptom. Confirm the manual break before editing because a document can have intentional breaks. Finish item 23 next while P0 is blocked.
+
+- Iteration 12, commit blocked at `0cc5a2d`. Verified item 23 via the [clipped caption fixture](../assets/office-quality-relay/deck-text-box-repair/report.md). Word and deck model summaries count omitted findings and label measurement sources. A slide-edge fix should respect nearby alignment and be rendered again. Commit the verified work when Git metadata is writable, then take items 17 and 24 while P0 is blocked.
+- Iteration 13, commit blocked at `0cc5a2d`. Completed local proof for items 18 and 19 in the [preview coverage fixtures](../assets/office-quality-relay/preview-image-coverage/report.md). Count returned images and keep image review distinct from automated measurements. Hidden slides can change PDF numbering. Take items 26, 27 and 29 while the eve runtime remains blocked.
+- Iteration 14, commit blocked at `0cc5a2d`. Completed item 26 in the [Excel chart cache review](../assets/office-quality-relay/workbook-chart-cache/report.md). Renderers can rebuild the plot from worksheet cells and conceal defects in saved points. Items 27 and 29 are next while P0 is blocked.
 
 ## Notion (pending)
 

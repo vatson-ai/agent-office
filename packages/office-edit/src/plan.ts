@@ -266,6 +266,14 @@ const SetShapeText = z
   })
   .strict();
 
+const FitTextBox = z
+  .object({
+    op: z.literal("fit_text_box"),
+    slide: SlideRef,
+    shapeId: z.number().int().min(1).describe("Slide-local numeric shape ID from preview_file"),
+  })
+  .strict();
+
 const AddSlide = z
   .object({
     op: z.literal("add_slide"),
@@ -308,7 +316,7 @@ const SetTableCell = z
   })
   .strict();
 
-export const DeckEditOpSchema = z.discriminatedUnion("op", [DeckReplaceText, SetShapeText, AddSlide, DeleteSlide, MoveSlide, UpdateChart, SetNotes, SetTableCell]);
+export const DeckEditOpSchema = z.discriminatedUnion("op", [DeckReplaceText, SetShapeText, FitTextBox, AddSlide, DeleteSlide, MoveSlide, UpdateChart, SetNotes, SetTableCell]);
 export type DeckEditOp = z.output<typeof DeckEditOpSchema>;
 
 export const DeckEditPlanSchema = z.object({ ops: z.array(DeckEditOpSchema).min(1).max(500) }).strict();
