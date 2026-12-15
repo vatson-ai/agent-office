@@ -17,7 +17,7 @@
 - The named `load_workspace_dependencies` tool and command were unavailable. All three independent references were built with the verified local managed bundle. The spreadsheet skill documents that cache fallback. Word and PowerPoint also used the bundled authoring or validation tools via local paths. Microsoft Office desktop edit/save behavior remains unverified.
 - In-app browser discovery returned no available browser. The local headless Chrome process exited 133 after reporting macOS power notification and DNS configuration errors. Gallery verification covered HTML nesting, navigation targets, six download paths, and all 17 image paths and dimensions. Live browser layout remains unverified.
 - No Notion connector was available at launch; the pending record below must not be reported as synced.
-- Iteration 9 rechecked the environment. Binding to `127.0.0.1` still returns `EPERM` and npm registry DNS returns `ENOTFOUND`. P0 still needs an authorized environment with both capabilities.
+- Iteration 9 confirmed npm registry DNS still returns `ENOTFOUND`. Iteration 10 confirmed the compiled eve eval still cannot bind `127.0.0.1` (`EPERM`). Live saved-file grading and the scripted turn that exercises its hook remain unverified. P0 needs an authorized environment with registry and loopback access.
 
 ## Health
 
@@ -33,6 +33,10 @@
 - **Packed consumers.** `pack:check` exited 1 when npm could not write its default cache (`EPERM`). The writable-cache retry was interrupted during DNS retries. Its reported exit 0 has no completion output. The bounded direct retry exited 1 with `ENOTFOUND registry.npmjs.org` during the MCP client install.
 
 2026-12-15 at `0b97468`. Workspace build, compiler/eve/scorecard typechecks, 70 compiler tests, 13 eve example tests, code/name/repo/secret checks, and docs generation and typecheck passed. Default docs build still fails to bind a port (`EPERM`), and the Webpack build passes. The EUR scorecard passed 1/1 with complete render coverage. Three candidate DOCX files passed schema and semantic validation across 61 XML parts. The sample framing retry used the managed Python with Pillow after the first interpreter lacked it. [Local gate logs](/private/tmp/voffice-relay-iter9/status.tsv).
+
+2026-12-15 at `1f4630c`. Both fixture-agent and eve extension builds and typechecks passed on Node 24.19.0. The final eve unit run had 76 passes and one skip, with the fixture-agent file excluded. The separate mount inventory test passed, and the scripted document turn failed at server startup with `EPERM`. An earlier typecheck failed on raw fixture spec types and the first integration attempt failed bundling native IronCalc. The finalized tests use the shared tool host and the hook bundles without importing the compiler. Frozen offline lockfile resolution and registry/code/name/repo/secret checks passed. [Gate logs](/private/tmp/voffice-relay-iter10/status.tsv).
+
+- **Saved artifact QA.** Three offline regressions exercised DOCX, XLSX, PPTX and CSV produced through Office tools. The grade rejects a truncated archive, a readable Word file missing the requested body title, CSV substituted for a deck, and a stale numeric formula cache. Five rendered files cover 16 PDF pages and 16 PNGs at 150 DPI. The stale and correct budget-variance PNGs are pixel-identical because LibreOffice recalculated the unchanged formula. The altered Word title is visible on page one, while page two is pixel-identical. OOXML validation passed across 140 XML parts. [Word and Excel renders](/private/tmp/voffice-relay-iter10/qa/documents.png) · [Deck renders](/private/tmp/voffice-relay-iter10/qa/slides.png).
 
 ## Standing rules
 
@@ -51,8 +55,7 @@
 
 ## Backlog
 
-- [ ] **P0.** Re-run the blocked gates in an authorized environment with npm registry and loopback access. Verify the fixture-agent eval, MCP HTTP tests, full OOXML test-output gate, default docs build, packed consumers and production audit.
-- [ ] 16. Grade actual saved agent bytes in the fixture-agent quality eval. A corrupted saved result must fail.
+- [ ] **P0.** Re-run the blocked gates in an authorized environment with npm registry and loopback access. Verify the fixture-agent eval including the scripted saved-file hook, MCP HTTP tests, full OOXML test-output gate, default docs build, packed consumers and production audit. Run the live quality lane only with an authorized provider budget.
 - [ ] 9, 23. Add Word render-review-repair for a seeded pagination defect and bounded Word/deck summaries and repair operations. Render the repair and preserve text, numbering, charts, formulas and unrelated OOXML.
 - [ ] 17, 24. Prove eve create-save-preview-repair-attachment delivery. Bound repairs, fail on severe findings and match reviewed and attached bytes by hash and media type. Compare actual agent results with the engine and independent fixtures. Cover English/Hungarian and missing data as time permits.
 - [ ] 18, 19. Tell agents which findings are structural estimates and which pages were visually checked or omitted. Provide continuation and ensure a defect on slide nine cannot pass after only six inspected slides.
@@ -64,6 +67,7 @@
 - [ ] 21, 22. Verify all three format playbooks load on demand from the packed eve extension. Guide agents to calculate supported conclusions and reject invented facts across the exact briefs.
 - [ ] 31. Evaluate spanning empty adjacent cells for Word totals labels. Cover several numeric columns and intervening populated cells before changing the layout.
 - [ ] 32. Make the EUR fixture's first two approval bands disjoint where the supplied rules authorize tiering. Check the treatment of exactly 500 EUR, 500.01 EUR, 5,000 EUR and 5,000.01 EUR in the editable table and render. The current “Up to” wording overlaps.
+- [ ] 33. Grade saved Word headers and footers in their own regions. The altered fixture renders a 2025 body title under a repeated 2026 header, while current saved-text coverage checks the body. Seed a wrong header on an otherwise correct file and require a failure.
 - [ ] BLOCKED: live gallery layout needs a working browser. Desktop Office edit/save and Word pagination need Microsoft Office. Static links and LibreOffice captures are available.
 
 ## Landed
@@ -82,6 +86,7 @@
 - Iteration 7, `c8f2efc`, ledger `0d8512f`. [Word table improvements](../assets/office-quality-relay/document-tables/report.md) verified in four editable files and eight reviewed renders. All 34 records stay whole across three pages with repeated headers. The captionless gap fell from about 28 to 16 pt, the longer policy stayed within its two-page benchmark, and 80 OOXML parts passed.
 - Iteration 8. Reconciled and compacted the ledger and reran the serial gates at `0d8512f`. See Health for the results.
 - Iteration 9, `0b97468`. Completed item 28 in the [receipt rule review](../assets/office-quality-relay/expense-receipts/report.md). Three editable policies and six inspected pages confirm five receipt edits and preserve the other rules. The frozen comparison is byte-identical. Use the same receipt condition in each place an employee acts on it. Item 16 is next while P0 is blocked.
+- Iteration 10, `1f4630c`. Built item 16. The local fixture-agent eval grades the sandbox file at turn end and records SHA-256, byte count, text coverage and saved formula results. Corrupt and stale bytes failed offline. Test raw caches alongside renders because the renderer can recalculate them. P0 tracks runtime proof. Items 9 and 23 are next.
 
 ## Notion (pending)
 
