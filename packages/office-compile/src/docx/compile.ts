@@ -8,6 +8,7 @@ import {
   HeadingLevel,
   ImageRun,
   LevelFormat,
+  LineRuleType,
   type ILevelsOptions,
   Packer,
   PageBreak,
@@ -25,11 +26,12 @@ import {
   TableLayoutType,
   TableRow,
   TextRun,
+  VerticalAlignTable,
   WidthType,
 } from "docx";
 import { estimatePageNumbers } from "docx/layout";
 import JSZip from "jszip";
-import { BOLD_WIDTH, textWidth } from "@vatsonai/office-render";
+import { BOLD_WIDTH, LINE_EM, textWidth, wrappedLines } from "@vatsonai/office-render";
 import { type ChangeKind, type DocumentBlock, type DocumentSpec, FONT_FAMILY, type ListItem, formatMoney, listItemParts, moneyColumns, PALETTE, SPACING_SCALE, type SpecIssue, TYPE_SCALE } from "@vatsonai/office-spec";
 import { finishMetadata, type Provenance } from "../metadata";
 import { columnDecimals, tableColumns, withTotals } from "../pptx/compile";
@@ -566,7 +568,7 @@ function captionParagraph(text: string, ctx: BlockCtx): Paragraph {
 
 /** Terms in bold in a column as wide as the longest one (at most a third of the text), meanings beside them. */
 function definitionsContent(block: Extract<DocumentBlock, { kind: "definitions" }>, ctx: BlockCtx): Paragraph[] {
-  const widest = Math.max(...block.items.map((d) => textWidth(d.term, BODY_PT) * BOLD_WIDTH));
+  const widest = Math.max(...block.items.map((d) => textWidth(d.term, T.table) * BOLD_WIDTH));
   const column = Math.min(Math.round(ctx.textTwips / 3), Math.round(widest * 1440) + 288);
   return block.items.map(
     (d, k) =>
@@ -581,8 +583,7 @@ function definitionsContent(block: Extract<DocumentBlock, { kind: "definitions" 
   );
 }
 
-/** Table text size in points (column widths are measured at it). */
-const BODY_PT = T.table;
+const DATA_CELL_X = twips(7);
 /** A table of up to this many rows (header included) is kept on one page when it fits there. */
 const KEEP_TABLE_ROWS = 12;
 
@@ -593,11 +594,11 @@ const KEEP_TABLE_ROWS = 12;
  * glyph at the body size). Equal widths wrapped the long Action column of the
  * minutes while the Due column had room to spare.
  */
-export function documentTableWidths(columns: readonly string[], rows: readonly string[][], textTwips: number): number[] {
-  const { colW } = tableColumns(columns, rows, textTwips / 1440, BODY_PT);
-  const twips = colW.map((w) => Math.floor(w * 1440));
-  twips[twips.length - 1]! += textTwips - twips.reduce((a, b) => a + b, 0);
-  return twips;
+export function documentTableWidths(columns: readonly string[], rows: readonly string[][], textTwips: number, fontPt: number = T.body, cellX = DATA_CELL_X): number[] {
+  const { colW } = tableColumns(columns, rows, textTwips / 1440, fontPt, (2 * cellX + twips(2)) / 1440);
+  const widths = colW.map((w) => Math.floor(w * 1440));
+  widths[widths.length - 1]! += textTwips - widths.reduce((a, b) => a + b, 0);
+  return widths;
 }
 
 /** Column widths given in percent (any sum), in twips that add up to the text width. */
@@ -614,13 +615,13 @@ export function percentWidths(percent: readonly number[], textTwips: number): nu
  * leaving its last row there alone; a longer table may break, but its header
  * stays with the first row and its second-last row with the last one.
  */
-export function keepWithNextRows(rowCount: number): boolean[] {
-  if (rowCount <= KEEP_TABLE_ROWS) return Array.from({ length: rowCount }, (_, i) => i < rowCount - 1);
+export function keepWithNextRows(rowCount: number, compact = rowCount <= KEEP_TABLE_ROWS): boolean[] {
+  if (compact) return Array.from({ length: rowCount }, (_, i) => i < rowCount - 1);
   return Array.from({ length: rowCount }, (_, i) => i === 0 || i === rowCount - 2);
 }
 
 function tableContent(given: Extract<DocumentBlock, { kind: "table" }>, ctx: BlockCtx): (Paragraph | Table)[] {
-  const { numberFormat, textTwips, review, lang } = ctx;
+  const { numberFormat, textTwips, textHeightTwips, review, lang } = ctx;
   const block = withTotals(given, lang);
   const n = block.columns.length;
   const numeric = block.columns.map((_, c) => block.rows.some((r) => typeof r[c] === "number"));
@@ -632,27 +633,45 @@ function tableContent(given: Extract<DocumentBlock, { kind: "table" }>, ctx: Blo
     v === null ? "" : typeof v === "number" ? (money[c] ? formatMoney(v, money[c]!, lang, decimals[c]) : numberFormat.format(v)) : v;
   const text = block.rows.map((row) => Array.from({ length: n }, (_, c) => format(row[c] ?? null, c)));
   const plain = block.header === false;
-  const widths = block.widths?.length === n ? percentWidths(block.widths, textTwips) : documentTableWidths(block.columns, text, textTwips);
-  const totalRow = block.highlightLastRow ? text.length - 1 : -1;
-  const cell = (value: string, c: number, header: boolean, total = false, rowChange?: Change) =>
+  const fontPt = plain ? T.table : T.body;
+  const cellX = plain ? SP.cellX : DATA_CELL_X;
+  const cellY = plain ? SP.cellY : twips(2.5);
+  const totalRow = block.highlightLastRow ? text.length : -1;
+  const widthRows = text.map((row, r) =>
+    r === totalRow - 1 ? row.map((value, c) => numeric[c] ? value : value.replace(/\s+/g, "\n")) : row,
+  );
+  const widths = block.widths?.length === n ? percentWidths(block.widths, textTwips) : documentTableWidths(block.columns, widthRows, textTwips, fontPt, cellX);
+  const horizontalPadding = widths.map((width) => Math.min(cellX, Math.floor(width / 4)));
+  const cell = (value: string, c: number, header: boolean, total: boolean, wholeRow: boolean, rowChange?: Change) =>
     new TableCell({
       children: [
         new Paragraph({
           alignment: align(c),
           spacing: { after: 0, line: 240 },
           run: paragraphMark(review, rowChange),
-          children: textRuns(review, value, header ? { bold: true, color: PALETTE.onAccent, size: pt(T.table) } : { bold: total || undefined, size: pt(T.table) }, rowChange),
+          children: textRuns(review, value, { bold: header || total || undefined, color: header ? PALETTE.onAccent : undefined, size: pt(fontPt) }, rowChange),
         }),
       ],
       // Header row: white bold on the accent, so the table reads as a table at a glance; a totals row is bold on the surface tint over a dark rule.
       shading: header ? { type: ShadingType.CLEAR, color: "auto", fill: ACCENT } : total ? { type: ShadingType.CLEAR, color: "auto", fill: PALETTE.surface } : undefined,
       borders: total ? { top: { style: BorderStyle.SINGLE, size: 12, color: ACCENT } } : undefined,
-      margins: { top: SP.cellY, bottom: SP.cellY, left: SP.cellX, right: SP.cellX },
+      margins: { top: cellY, bottom: cellY, left: horizontalPadding[c]!, right: horizontalPadding[c]! },
+      verticalAlign: plain || !wholeRow ? undefined : VerticalAlignTable.CENTER,
       width: { size: widths[c]!, type: WidthType.DXA },
     });
-  const keep = keepWithNextRows(text.length + 1);
+  const rows = [block.columns, ...text];
+  const lineHeight = twips(fontPt * LINE_EM);
+  const heights = rows.map((row, r) => {
+    const bold = (!plain && r === 0) || r === totalRow;
+    const lines = Math.max(...row.map((value, c) => wrappedLines(value, (widths[c]! - 2 * horizontalPadding[c]!) / 1440, fontPt, bold || value.includes("[["))));
+    return lines * lineHeight + 2 * cellY;
+  });
+  const headerHeight = plain ? 0 : heights[0]!;
+  const captionHeight = block.caption ? twips(T.small * LINE_EM) * wrappedLines(block.caption, textTwips / 1440, T.small) + 80 : 0;
+  const compact = rows.length <= KEEP_TABLE_ROWS && heights.reduce((sum, height) => sum + height, captionHeight) <= textHeightTwips / 2;
+  const keep = keepWithNextRows(rows.length, compact);
   // A caption stays with the last row.
-  if (block.caption) keep[keep.length - 1] = true;
+  if (block.caption) keep[rows.length - 1] = true;
 
   const table = new Table({
     width: { size: textTwips, type: WidthType.DXA },
@@ -663,23 +682,27 @@ function tableContent(given: Extract<DocumentBlock, { kind: "table" }>, ctx: Blo
     borders: plain
       ? { top: NO_LINE, bottom: NO_LINE, left: NO_LINE, right: NO_LINE, insideHorizontal: NO_LINE, insideVertical: NO_LINE }
       : { top: line, bottom: line, left: NO_LINE, right: NO_LINE, insideHorizontal: line, insideVertical: NO_LINE },
-    rows: [
-      plain
-        ? new TableRow({ cantSplit: true, keepNext: keep[0], children: block.columns.map((h, c) => cell(h, c, false)) })
-        : new TableRow({ tableHeader: true, cantSplit: true, keepNext: keep[0], children: block.columns.map((h, c) => cell(h, c, true)) }),
-      ...text.map((row, r) => {
-        const rowChange = change(block.rowChanges?.[r] ?? undefined);
-        const mark = paragraphMark(review, rowChange);
-        return new TableRow({ cantSplit: true, keepNext: keep[r + 1], ...mark, children: row.map((v, c) => cell(v, c, false, r === totalRow, rowChange)) });
-      }),
-    ],
+    rows: rows.map((row, r) => {
+      const header = r === 0 && !plain;
+      const rowChange = r === 0 ? undefined : change(block.rowChanges?.[r - 1] ?? undefined);
+      const height = heights[r]! + (header ? 0 : headerHeight);
+      const nextHeight = heights[r + 1] ?? captionHeight;
+      const cantSplit = header || height + lineHeight <= textHeightTwips;
+      return new TableRow({
+        tableHeader: header || undefined,
+        cantSplit,
+        keepNext: keep[r] && height + nextHeight + lineHeight <= textHeightTwips,
+        ...paragraphMark(review, rowChange),
+        children: row.map((value, c) => cell(value, c, header, r === totalRow, cantSplit, rowChange)),
+      });
+    }),
   });
   const out: (Paragraph | Table)[] = [table];
   if (block.caption) {
     out.push(new Paragraph({ children: textRuns(review, block.caption, { size: pt(T.small), color: MUTED, italics: true }), spacing: { before: 80 } }));
   } else {
     // A paragraph after a table keeps the next table or heading from fusing with it.
-    out.push(new Paragraph({ children: [], spacing: { after: 0 } }));
+    out.push(new Paragraph({ children: [], spacing: { before: 0, after: 0, line: twips(2), lineRule: LineRuleType.EXACT } }));
   }
   return out;
 }
