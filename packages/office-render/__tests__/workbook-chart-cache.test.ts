@@ -58,6 +58,10 @@ describe("saved workbook chart values", () => {
     ]);
   });
 
+  it("leaves an absent chart cache over zero source cells to the empty-chart check", async () => {
+    expect((await inspectChart(series("'Owner''s plan'!F3"))).map((f) => f.id)).not.toContain("chart-cache-mismatch");
+  });
+
   it.each(["'Owner''s plan'!D6", "ClosingCash", "'[Other.xlsx]Plan'!D5"])("leaves %s ungraded", async (ref) => {
     expect(await inspectChart(series(ref))).toEqual([]);
   });

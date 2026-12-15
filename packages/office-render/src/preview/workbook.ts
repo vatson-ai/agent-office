@@ -357,6 +357,7 @@ export async function checkWorkbook(model: WorkbookModel, bytes: Uint8Array): Pr
         checked++;
         let missing = 0;
         let stale = 0;
+        let sourceNonzero = false;
         let first = "";
         for (const cell of source.cells) {
           if (cell.formula !== undefined && !cell.cached) pending = true;
@@ -365,13 +366,14 @@ export async function checkWorkbook(model: WorkbookModel, bytes: Uint8Array): Pr
           if (!Number.isFinite(value)) continue;
           numeric = true;
           nonzero ||= value !== 0;
+          sourceNonzero ||= value !== 0;
           const point = binding.points.get(source.pointIndex(cell));
           if (point === undefined) missing++;
           else if (Math.abs(value - point) > 8 * Number.EPSILON * Math.max(Math.abs(value), Math.abs(point))) stale++;
           else continue;
           first ||= `${cell.ref} has ${cell.text}, chart cache ${point === undefined ? "has no point" : `has ${point}`}`;
         }
-        if (!missing && !stale) continue;
+        if ((!missing && !stale) || (!binding.points.size && !sourceNonzero)) continue;
         different = true;
         add("chart-cache-mismatch", "warning", where, `Series ${binding.series} (${binding.ref}) differs from the saved worksheet values: ${stale} stale and ${missing} missing chart points. First difference: ${first}.`, "Recalculate and save a copy with refreshed chart data, then preview the saved copy.");
       }
