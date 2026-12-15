@@ -26,7 +26,13 @@
 
 ## Health
 
-2026-12-15 at `8aeeaa6`, recovery session. Node 24.22.2, pnpm 9.12.3, `VITEST_MAX_WORKERS=2`, serial runs. Rendered with desktop LibreOffice 26.2.4.2 and Poppler 26.06.0, not the earlier managed LibreOfficeDev.
+2026-12-15 at `f292609`. Node 24.22.2 (checked inside `pnpm exec`), pnpm 9.12.3, `VITEST_MAX_WORKERS=2`, serial runs, desktop LibreOffice 26.2.4.2 and Poppler 26.06.0.
+
+- **Exit 0.** Workspace `build`, `typecheck`, `lint` and `test` (854 passed, one skipped: the no-LibreOffice eve case); office-render 137, office-tools 40 and eve 78+1 skipped run separately; scorecard typecheck; docs generation check, typecheck and default build; code/name/repo/secret checks; `registry:check`; `git diff --check` (after removing a trailing blank line in `print.ts`).
+- **Scorecard.** Regular 9/9 with 0 print column and 0 chart splits on the three workbook briefs. Seeded exit 1 with the five intended failures and three passes.
+- **Not rerun.** `pack:check`, `licences:check`, `readme:check`, `workflow:check`, `audit --prod`, scenarios and OOXML validation.
+
+2026-12-15 at `8aeeaa6`, recovery session. Correction: these gates ran on Node 26.8.1 from the system path, not Node 24.22.2 as first recorded; see the rerun at `f292609` on real Node 24.22.2. pnpm 9.12.3, `VITEST_MAX_WORKERS=2`, serial runs. Rendered with desktop LibreOffice 26.2.4.2 and Poppler 26.06.0, not the earlier managed LibreOfficeDev.
 
 - **Exit 0.** Workspace `build`, `typecheck`, `lint`, `test`, `pack:check` (10 packages, packed MCP, eve and AI SDK consumers), `licences:check` (44 packages), `registry:check`, `readme:check`, `workflow:check`, `audit --prod` (no known vulnerabilities), scenarios 11/11, README examples typecheck, docs generation check, typecheck and default build, and code/name/repo/secret checks.
 - **Tests.** 844 passed and one skipped across ten packages. The skip is the no-LibreOffice eve case. The scripted fixture-agent turn with the saved-file hook and the four MCP HTTP tests passed, so the loopback and registry blockers from iterations 8–10 are cleared in this environment.
@@ -91,7 +97,7 @@
 - [ ] 17, 24. Blocked on P0 for eve runtime proof. Prove eve create-save-preview-repair-attachment delivery. Bound repairs, fail on severe findings and match reviewed and attached bytes by hash and media type. Compare actual agent results with the engine and independent fixtures. Cover English/Hungarian and missing data as time permits.
 - [x] 18, 19. Report per-call Word and PowerPoint image coverage, provide a continuation range and label structural and render findings. Verified the first six-image batch still flags a defect on slide nine. Landed in `aff312d`.
 - [x] 26. Check saved numeric chart caches against their local source cells and report broken series bindings separately in preview and scorecard. Verified with seeded and unmodified editable workbooks. Landed in `aff312d`; false warning on empty placeholder caches fixed in `8aeeaa6`.
-- [ ] 27, 29. Show default print coverage per worksheet alongside the full-sheet view. Catch a chart split before May and test hidden sheets, multi-page sheets and print areas.
+- [x] 27, 29. Level 2 Excel previews report print pages and ranges per visible sheet, `print-columns-split` and `chart-split`. The independent cash plan reports page 1 A1:F28 and page 2 G2:H28 with both warnings. Hidden sheets, print areas and multi-page sheets are tested. Landed in `f292609`.
 - [ ] 10, 11. Add optional workbook row heights and use actual dimensions for chart placement. Render unequal columns and custom rows with native formulas and charts inside print bounds.
 - [ ] 12, 20. Build a financial workbook recipe with separate inputs and formula-backed outputs. Changing growth must update outputs and chart caches without losing layout findings during recalculation.
 - [ ] 13, 14, 25. Improve deck chart and stat proportions and align action owners/dates. Flag unreadable density and verify a two-slide repair that retains every fact. Render long titles and labels, one/two stats and both aspect ratios.
@@ -105,6 +111,8 @@
 - [ ] 36. Map rendered pages back to original slide IDs when LibreOffice skips hidden slides. The iteration 13 hidden cover shifted every PDF page by one. Test a hidden slide in the middle and multiple hidden slides so render measurements can safely apply to the visible slides.
 - [ ] 37. Compare saved chart category labels and series bindings with the requested rows and columns. Seed a one-month binding shift with an internally consistent cache so a valid but incorrect range fails.
 - [ ] 38. Compare approximate sheet text clipping with print. The baseline image cuts “Materials as a share of sales” in A6 despite the whole label appearing in the print image.
+- [ ] 39. Add a seeded scorecard workbook whose default print cuts its chart, so the new print-split gate reasons are proven to fail a brief.
+- [ ] 40. The print probe is a second LibreOffice render (about 1.4 s per workbook). Measure whether the marker copy can replace the image render, and how often its page count differs from the original.
 - [ ] BLOCKED: live gallery layout needs a working browser. Desktop Office edit/save and Word pagination need Microsoft Office. Static links and LibreOffice captures are available.
 
 ## Landed
@@ -130,6 +138,7 @@
 - Iteration 13, commit blocked at `0cc5a2d`. Completed local proof for items 18 and 19 in the [preview coverage fixtures](../assets/office-quality-relay/preview-image-coverage/report.md). Count returned images and keep image review distinct from automated measurements. Hidden slides can change PDF numbering. Take items 26, 27 and 29 while the eve runtime remains blocked.
 - Iteration 14, commit blocked at `0cc5a2d`. Completed item 26 in the [Excel chart cache review](../assets/office-quality-relay/workbook-chart-cache/report.md). Renderers can rebuild the plot from worksheet cells and conceal defects in saved points. Items 27 and 29 are next while P0 is blocked.
 - Recovery, `aff312d` and `8aeeaa6`. Committed iterations 12–14 byte for byte from the bundle. Fixed a false chart-cache warning for placeholder charts with no saved points. Reran the full suite; the P0 gates pass. Run touched packages' downstream eve tests, not only the package under change. Items 17 and 24 are next, with a live model turn once a budget is authorized; otherwise items 27 and 29.
+- Iteration 15, `f292609`. Completed items 27 and 29 in the [print coverage evidence](../assets/office-quality-relay/workbook-print-coverage/report.md). A marker copy maps each PDF page to sheet cells; the independent plan splits after May and cuts its chart, public 0.3.0 fits one page. The tool output, docs and scorecard carry the new data. Corrected the `8aeeaa6` Node version. Items 10 and 11 are next, then 39.
 
 ## Notion (pending)
 
