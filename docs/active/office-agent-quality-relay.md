@@ -1,0 +1,75 @@
+# Office creator quality relay
+
+**Mission.** Build the best editable Office creator we can for agents, especially eve and Vatson. Target the quality of carefully authored Word, Excel and PowerPoint documents. The founder rejected the current examples as visually weak and requested an identical-prompt library versus independent-tools comparison.
+
+**Run.** 2026-12-15. Duration 12 hours from launch. Branch `feat/office-agent-quality-relay`, worktree `/private/tmp/voffice-relay-1215`. Started from origin/main `c462b3a`, then fast-forwarded the already prepared integration `6f09d6d` (PRs #48/#49 and render evidence). Draft PR pending creation.
+
+**Scope.** All public office packages, schemas, compilers, style/layout, review/repair, eve tools, examples, evals and documentation. Architecture changes, new languages and local experiments are authorized when a measured benefit warrants them. Prefer a working increment to a speculative rewrite. Preserve native editable text, tables, formulas and charts. Same-prompt comparison is the first deliverable, not an optional sidetrack.
+
+**Ends when.** Twelve-hour time budget, or the relay's safety stop. This is a timed improvement run, not a claim that "best" is a finite executable criterion.
+
+## For the founder
+
+- No routine questions during the run; founder is asleep. Record blockers here and continue independent work.
+- npm 0.3.0 was published successfully through OIDC at https://github.com/vatson-ai/vOffice/actions/runs/49413712285. 0.3.1 remains unpublished; PRs #48 and #49 contain pending docs/security fixes. Main pushes were rejected by GitHub rules. No bypass or merge authorized for this relay.
+- Current GitHub repo is vatson-ai/vOffice; v-office rename remains pending. New office-spec trust grant was created, the other nine new-name grants and rename are not completed. Existing vOffice grants remain. Do not perform auth/publish/rename work during this quality relay.
+- Full original private history and logo approval remain separate. Do not force-push or import private source history.
+- No Notion connector was available at launch; the pending record below must not be reported as synced.
+
+## Health
+
+- Inherited integration at 6f09d6d previously passed build/docs build/README typecheck. 0.3.1 packed-consumer tests previously passed and audit was clean; rerun in this worktree before relying on them.
+- Fresh relay dependency installation started; check /private/tmp/voffice-relay-install.log and exit status.
+- Existing scorecard rendered 3/3 briefs successfully, but demonstrated only structural validity, not visual parity. Existing images in docs/assets/quality-031/ are baseline evidence, not proof of new work.
+
+## Standing rules
+
+- Read .claude/relay.md. Never merge, push protected branches, publish packages, rename the repo, touch production, provision paid services or send external messages. Branch pushes/draft PR updates are authorized.
+- No permission bypass. Automatic approval review rejection is a blocker; record the reason, then choose another in-scope unit. No questions to the sleeping founder.
+- Always assert branch in the same commit command, add explicit paths, never discard others' changes. Do not touch the private Clausis checkout or other worktrees.
+- No new code comments; keep existing unrelated comments. Frozen API meanings and existing package names/import paths stay compatible. Additive fields/new APIs preferred.
+- The current editable OOXML stack is a starting point, not a sacred architecture. Use a short measured spike before replacing a backend. Compare quality, editability, latency, dependencies and migration costs; do not leave multiple half-built engines.
+- Every factual claim comes from supplied data or is labelled as an assumption. Service share is 111/242 =45.87%; sample growth/margin baselines are unsupported. Both comparison arms must use the same corrected facts.
+- Agent-produced bytes and hand-written specs are different evidence. Do not call a fixture an actual eve/model run. Never print credentials or copy env secrets to docs or outputs.
+- Render every final page/slide/sheet and inspect the actual images; no delivery based only on package validity. Separate correctness, editable structure, readability and aesthetic judgments. Do not claim universal superiority.
+- Keep an untouched public 0.3.0 baseline, an independent reference, and improved candidate outputs with versions and prompts. Save editable files and paired visual evidence under docs/assets/office-quality-relay/; report as built/proven, with Notion still pending until actually synced.
+- If three items are built but not proven, prove one before adding another feature. No idle commits to keep the timer running.
+- Run tests with at most two workers, serial expensive builds. Do not weaken gates or benchmarks. Changesets stay patch-scoped for compatible 0.3.x work; do not publish or bump all packages speculatively.
+- User desktop LibreOffice exists for the library pipeline; independent artifact skills specify their own managed runtimes and those rules must be respected. Browser runtime previously listed no browsers; do not claim live browser evidence without getting it.
+
+## Backlog
+
+- [ ] 1. Freeze shared briefs and numerical source JSON from scripts/samples.mjs for the policy, H1 2027 cash plan and five-slide Harbor Bikes deck. Recalculate 111/242 service share and remove or clearly label unsupported prior-period/margin claims consistently for both methods. Check exact content parity.
+- [ ] 2. Install public @vatsonai packages at 0.3.0 in an isolated consumer. Build the first three editable files with the library. Record installed versions, dependency audit and exact authoring inputs. Do not silently substitute workspace builds.
+- [ ] 3. Create three independent reference files with the available document, spreadsheet and presentation skills/tools using the identical brief/data. Read their SKILL.md and obey runtime rules. If the managed runtime is unavailable, state that precisely and do not claim a native-tool comparison occurred. Complete the best honestly labelled independent reference possible within available tools.
+- [ ] 4. Render all six files, inspect every page/sheet/slide, and produce a local side-by-side HTML gallery plus concise findings and downloadable editable files. Keep public baseline, independent reference and improved candidate distinct. Gate facts/formulas/editability separately from visual judgment.
+- [ ] 5. Fix sample factual inconsistencies in scripts/samples.mjs with independently derived totals and shares; regression-test source facts and regenerate the shown samples.
+- [ ] 6. Improve scorecard evidence in scripts/scorecard/run.ts to readable resolution, all-page coverage and honest structural-versus-visual reporting. Seed tiny type, whitespace and alignment defects; record which require human judgment.
+- [ ] 7. Add optional document design controls to office-spec/document.ts and office-compile/docx/compile.ts for typography, margins, heading rhythm and title presentation. Keep existing API/default contracts stable. Render policy and long-report regressions.
+- [ ] 8. Improve DOCX tables: deliberate widths/padding, readable body, repeated headers and safe page flow. Verify long tables, heading-orphans and preserved text/numbering in actual rendered files.
+- [ ] 9. Add document render-review-repair support alongside current deck/workbook review. A seeded page-break defect must produce actionable findings and repair without losing content.
+- [ ] 10. Add optional workbook row heights and usable dashboard spacing in spec/workbook.ts and xlsx compiler. Verify custom rows, native charts, formulas and print extents.
+- [ ] 11. Fix workbook chart geometry to account for actual column widths and row heights instead of constant pixel assumptions. Test unequal columns and full-chart print bounds.
+- [ ] 12. Create an agent-ready financial workbook recipe with input separation, summary, formula-backed outputs and clear cash trend. Changing growth must update dependent values and chart caches without errors.
+- [ ] 13. Improve content-sensitive deck layout and chart/stats proportions in pptx compiler/layout. Test long titles, labels, one/two stats and both aspect ratios with real renders.
+- [ ] 14. Report unreadable slide density rather than silently shrinking text. Suggest splits, retain every fact, and verify an improved two-slide output with a declared readable type scale.
+- [ ] 15. Strengthen native chart clarity for multiple series, negatives, long categories and units. Keep charts editable and verify source values, baselines and labels.
+- [ ] 16. Grade actual agent-produced file bytes in examples/fixture-agent/evals/live/quality.eval.ts, not a reconstruction from the last input. A corrupted saved result must fail.
+- [ ] 17. Require create-preview-repair-final-file coverage in eve quality evals. Severe findings must fail, final delivered bytes must be the reviewed bytes, and repairs must stop at a bounded round limit.
+- [ ] 18. Make office-tools/src/inspect.ts accurately state structural estimates versus visual checks. No "ready to deliver" claim solely because approximate checks found nothing.
+- [ ] 19. Expose inspected/omitted preview page coverage and continuation. A nine-slide deck with a defect only on slide nine must not get an unqualified pass after inspecting six.
+- [ ] 20. Keep relevant layout findings after LibreOffice workbook recalculation. Test provenance/context handling in preview without suppressing new-file warnings.
+- [ ] 21. Ensure all format-specific playbooks reach eve in the published tarball and are discoverable on demand. Prove packed-consumer skill access for all three formats.
+- [ ] 22. Improve agent guidance to permit useful derived summaries and calculated conclusions while rejecting invented facts. Verify exact briefs, full coverage and no fabricated baseline numbers.
+- [ ] 23. Add bounded document/deck content summaries and first-class layout repair operations where absent. Preserve unrelated OOXML parts, charts and formulas; render seeded fixes.
+- [ ] 24. Prove eve create-save-preview-attachment delivery and expose a quality report separating engine baseline, agent-generated result and independent reference. Verify hashes/media types, include English/Hungarian and missing-data cases where time permits.
+
+## Iteration log
+
+## Landed
+
+- Pre-existing integration 6f09d6d includes docs/eve guide, draft logo and 0.3.1 dependency fixes. These are inherited work, not relay achievements and not released on main.
+
+## Notion (pending)
+
+Task: Office agent creator quality — 12-hour relay. Why: founder rejected sample design and wants parity with carefully authored documents, especially for eve and Vatson. Work: same-brief six-file comparison, evidence-driven library and agent-loop improvements. Verification: record commands, actual rendered screenshots and editable artifacts per iteration. Links: this ledger, draft PR (added on creation), commits and docs/assets/office-quality-relay/. Status: in progress; not recorded in Notion. Open: release/rename/auth, any inaccessible reference runtime, final founder visual review.
