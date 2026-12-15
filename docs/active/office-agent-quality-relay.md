@@ -15,12 +15,14 @@
 - The public GitHub repository is vOffice; v-office rename remains pending. New office-spec trust grant was created, the other nine new-name grants and rename are not completed. Existing repository grants remain. Do not perform auth/publish/rename work during this quality relay.
 - Full original private history and logo approval remain separate. Do not force-push or import private source history.
 - The named `load_workspace_dependencies` tool and command were unavailable. All three independent references were built with the verified local managed bundle. The spreadsheet skill documents that cache fallback. Word and PowerPoint also used the bundled authoring or validation tools via local paths. Microsoft Office desktop edit/save behavior remains unverified.
+- In-app browser discovery returned no available browser. The local headless Chrome process exited 133 after reporting macOS power notification and DNS configuration errors. Gallery verification covered HTML nesting, navigation targets, six download paths, and all 17 image paths and dimensions. Live browser layout remains unverified.
 - No Notion connector was available at launch; the pending record below must not be reported as synced.
 
 ## Health
 
 - On 2026-12-15 the founder resumed the supervised relay. The prior supervisor exited after 79 seconds. The STOP marker was archived, and the gpt-6.2-sol preflight passed. This run uses that model with automatic approval review.
 - The resumed branch completed all three independent references and passed source parity and OOXML validation for both comparison arms.
+- The six-file gallery and both common-render passes are complete. All six Office files are preserved from the original captures.
 - Before recovery, the relay stopped at founder request after startup failed: configured CLI model gpt-6.3-astra is not available for this ChatGPT CLI account. No worker implementation commits were produced. The original STOP and CLI failure are historical. Permission bypass was not enabled.
 
 - Inherited integration at 6f09d6d previously passed build/docs build/README typecheck. 0.3.1 packed-consumer tests previously passed and audit was clean; rerun in this worktree before relying on them.
@@ -47,7 +49,7 @@
 - [x] 1. Freeze shared briefs and numerical source JSON from scripts/samples.mjs for the policy, H1 2027 cash plan and five-slide Harbor Bikes deck. Recalculate 111/242 service share and remove or clearly label unsupported prior-period/margin claims consistently for both methods. Check exact content parity.
 - [x] 2. Install public Office packages at 0.3.0 in an isolated consumer. Build the first three editable files with the library. Record installed versions, dependency audit and exact authoring inputs. Do not silently substitute workspace builds.
 - [x] 3. Create three independent reference files with the available document, spreadsheet and presentation skills/tools using the identical brief/data. Read their SKILL.md and obey runtime rules. If the managed runtime is unavailable, state that precisely and do not claim a native-tool comparison occurred. Complete the best honestly labelled independent reference possible within available tools.
-- [ ] 4. Render all six files, inspect every page/sheet/slide, and produce a local side-by-side HTML gallery plus concise findings and downloadable editable files. Keep public baseline, independent reference and improved candidate distinct. Gate facts/formulas/editability separately from visual judgment.
+- [x] 4. Render all six files, inspect every page/sheet/slide, and produce a local side-by-side HTML gallery plus concise findings and downloadable editable files. Keep public baseline, independent reference and improved candidate distinct. Gate facts/formulas/editability separately from visual judgment.
 - [ ] 5. Fix sample factual inconsistencies in scripts/samples.mjs with independently derived totals and shares; regression-test source facts and regenerate the shown samples.
 - [ ] 6. Improve scorecard evidence in scripts/scorecard/run.ts to readable resolution, all-page coverage and honest structural-versus-visual reporting. Seed tiny type, whitespace and alignment defects; record which require human judgment.
 - [ ] 7. Add optional document design controls to office-spec/document.ts and office-compile/docx/compile.ts for typography, margins, heading rhythm and title presentation. Keep existing API/default contracts stable. Render policy and long-report regressions.
@@ -70,6 +72,7 @@
 - [ ] 24. Prove eve create-save-preview-attachment delivery and expose a quality report separating engine baseline, agent-generated result and independent reference. Verify hashes/media types, include English/Hungarian and missing-data cases where time permits.
 - [ ] 25. Align deck action-list owner and due-date fields to common columns while preserving long names and dates. The public Harbor Bikes baseline shows the due date starting at three distinct positions.
 - [ ] 26. Check exported workbook chart caches and live range bindings separately in the scorecard. An independent draft contained the correct formulas and chart links but had zero cached points, which left the chart area blank in the sheet preview.
+- [ ] 27. Check the default print PDF as well as a full-sheet preview in workbook review. The reference fits in the full-sheet capture but its default portrait export splits the table and linked chart before May. Add a regression for the split and report the affected range or drawing.
 
 ## Comparison evidence
 
@@ -80,13 +83,17 @@
 - A second isolated install reproduced the exact lockfile and all seven PNGs byte-for-byte. npm 11's clean-install check rejected the missing optional IronCalc musl entries. The documented reproduction verifies that a normal install leaves the lockfile unchanged.
 - Iteration 2 captured three independent editable files and inspected all seven reference images. Word used python-docx 1.2.0 and the skill renderer. Excel and PowerPoint used the managed Artifact Tool 2.8.59, with saved files reimported before rendering. The workbook changed June cash to $107,440.00 at 0% growth in a test copy. Both arms passed the shared source check and all 168 XML parts passed schema and semantic validation.
 - The first reference workbook chart had empty caches despite valid range links. Seeding its cache from the calculated range preserved both the links and the visible line. The first Word schema pass caught a missing cell shading attribute and the default template's incomplete zoom setting. Both were fixed and the policy was rendered again.
-- Reference script syntax checks, code checks, naming checks, repository checks and secret scanning passed. No workspace library package changed. Next, render both arms with common settings where possible and build the side-by-side gallery.
+- Reference script syntax checks, code checks, naming checks, repository checks and secret scanning passed. No workspace library package changed.
+- Iteration 3 built the [local comparison gallery](../assets/office-quality-relay/gallery.html) with the six editable files and inspected all 17 images from common LibreOfficeDev and Poppler runs. Eight images matched earlier renders pixel-for-pixel. The HTML passed static link, markup, download and image checks.
+- Independent formula and source checks passed for both arms. OOXML validation again passed across 168 XML parts with zero errors and warnings. Code, naming, repository and secret checks passed under Node 24. No package implementation changed.
+- The reference sheet's grouped assumptions work at full width, but default print puts May, June, H1 totals and the right of the chart on page two. The public workbook fits on one landscape page. Compare the full-sheet view and the default print export when judging layout.
 
 ## Iteration log
 
 - 2026-12-15, iteration 1, `b4ef032`. Finished backlog 1 and 2. Froze the shared source and verified the three editable public 0.3.0 files and seven reproducible renders.
 - Independent reference authoring is next. Use the same source and validate its editable structure and rendered appearance before judging either arm.
 - 2026-12-15, iteration 2, `83ded90`. Finished backlog 3. Captured the three editable independent references and seven reviewed previews. Both arms passed source parity and OOXML validation. Backlog 4 is next.
+- 2026-12-15, iteration 3. Finished backlog 4. Added the local gallery and verified all six files and 17 common-render images. Backlog 5 is next.
 
 ## Landed
 

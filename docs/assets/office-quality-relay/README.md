@@ -1,5 +1,7 @@
 # Office creator comparison
 
+[Open the local gallery](gallery.html) to view seven side-by-side pairs, compare the default Excel print layouts, and download all six editable files.
+
 [Shared source](source.json) contains the three briefs and the exact content and data for both comparison arms. The library mapping preserves the sample layout where possible. It exposes the existing 38% materials rate as a workbook input, updates the Q3 KPIs, and retains the original policy and slide sequence. Both arms are scripted fixture builds.
 
 ## Public library 0.3.0
@@ -52,7 +54,7 @@ python3 scripts/office-quality-relay/check-public.py docs/assets/office-quality-
 
 ### Render review
 
-The policy was rendered at 150 DPI with the documents skill and bundled LibreOffice. The exported workbook and presentation were reopened and rendered by Artifact Tool. All seven images were inspected. The Word page shows the table and both list levels with room at the bottom. The cash sheet shows the five inputs, all six months and the complete cash trend. The slide chart shows all six bar labels, and the action slide aligns owners and due dates under common headings. These previews use different renderers for some pairs. The side-by-side gallery and common-renderer review are next. Microsoft Office desktop editing remains unverified.
+The policy was rendered at 150 DPI with the documents skill and bundled LibreOffice. The exported workbook and presentation were reopened and rendered by Artifact Tool. All seven images were inspected. The Word page shows the table and both list levels with room at the bottom. The cash sheet shows the five inputs, all six months and the complete cash trend. The slide chart shows all six bar labels, and the action slide aligns owners and due dates under common headings. The gallery uses the common-renderer pass below. Microsoft Office desktop editing remains unverified.
 
 ### Reproduce the references
 
@@ -82,4 +84,44 @@ SKILL_DIR="$deck_skill" "$RUNTIME_NODE" "$work/build/build-reference-deck.mjs" "
 "$RUNTIME_PYTHON" "$word_skill/render_docx.py" "$work/output/expense-policy.docx" --output_dir "$work/word-render" --dpi 150
 "$RUNTIME_PYTHON" "$deck_skill/container_tools/render_slides.py" "$work/output/harbor-bikes.pptx" --output_dir "$work/deck-render" --width 2000 --height 1125
 "$RUNTIME_PYTHON" scripts/office-quality-relay/check-public.py "$source" "$work/output" --reference
+```
+
+## Common-renderer review
+
+Open `gallery.html` from the local checkout. The gallery pairs the two policy pages, the two full workbook sheets and all five slides in each deck. It also shows all three default workbook print pages. The [common-render folder](common-render/) contains the nine new PNGs. The eight other captures match the previously checked-in PNGs at the pixel level, so the gallery reuses those files. The original editable files and native-tool previews are preserved.
+
+- **Word.** Both one-page outputs keep the instructions legible and preserve the table and nested steps. The public file’s navy header gives the table a strong visual anchor. The reference gives body rows more padding and closes the gap between the table and the claim procedure.
+- **Excel.** All five assumptions are grouped above the results in the reference. Its line chart makes the trend easy to scan, while the public bar chart directly labels each closing balance. The public file sets a landscape page fit. The reference has no sheet page setup, and Calc prints it across two portrait pages, splitting the table and chart before May. The full-sheet PDF option shows the entire reference sheet while bypassing that print break.
+- **PowerPoint.** The reference uses larger type on the cover, KPI and closing slides. It gives the revenue chart more room relative to the callouts and includes a labeled vertical axis. Both charts show all six bar labels. The public action cards group related information. The reference’s fixed columns make owners and dates easier to scan.
+
+The source checks passed again for both arms. The 33 and 34 cached workbook formulas agree with the independent Decimal calculation, and the forecast ends at $127,847.13. Both decks carry a native chart and embedded workbook. OOXML schema and semantic validation passed with 0 errors and 0 warnings across 168 XML parts. The visual findings describe these fixtures in LibreOffice. Microsoft Office desktop behavior remains unverified.
+
+### Reproduce the common renders
+
+Use the local managed LibreOfficeDev 26.8.0.0.alpha0 and Poppler 26.05.0 with the commands below. The capture used `en_US.UTF-8`. The PDFs used Carlito and Liberation Sans. Run from the repository root.
+
+```sh
+set -e
+runtime="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies"
+tools="$runtime/bin/override"
+work=$(mktemp -d)
+assets="$PWD/docs/assets/office-quality-relay"
+export LC_ALL=en_US.UTF-8
+for arm in public-0.3.0 independent; do
+  mkdir "$work/$arm"
+  (cd "$work" && "$tools/soffice" "-env:UserInstallation=file://$work/profile-$arm" \
+    --headless --norestore --nolockcheck --convert-to pdf --outdir "$work/$arm" \
+    "$assets/$arm/expense-policy.docx" "$assets/$arm/cash-plan.xlsx" "$assets/$arm/harbor-bikes.pptx")
+  for name in expense-policy cash-plan harbor-bikes; do
+    "$tools/pdfinfo" "$work/$arm/$name.pdf"
+    "$tools/pdftoppm" -r 150 -png "$work/$arm/$name.pdf" "$work/$arm/$name"
+  done
+  mkdir "$work/$arm/full-sheet"
+  (cd "$work" && "$tools/soffice" "-env:UserInstallation=file://$work/profile-$arm" \
+    --headless --norestore --nolockcheck \
+    --convert-to 'pdf:calc_pdf_Export:{"SinglePageSheets":{"type":"boolean","value":"true"}}' \
+    --outdir "$work/$arm/full-sheet" "$assets/$arm/cash-plan.xlsx")
+  "$tools/pdfinfo" "$work/$arm/full-sheet/cash-plan.pdf"
+  "$tools/pdftoppm" -r 150 -png "$work/$arm/full-sheet/cash-plan.pdf" "$work/$arm/cash-plan-sheet"
+done
 ```
