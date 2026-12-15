@@ -20,7 +20,7 @@ def runs(value):
     return "".join(item if isinstance(item, str) else item["text"] for item in value)
 
 
-def check_word(path, source):
+def check_word(path, source, samples=False):
     with ZipFile(path) as package:
         body = xml(package, "word/document.xml").find("{*}body")
         expected = [source["title"], source["subtitle"]]
@@ -30,6 +30,11 @@ def check_word(path, source):
                     expected.append(runs(block["text"]))
                 case "list":
                     expected.extend(item if isinstance(item, str) else item["text"] for item in block["items"])
+        if samples:
+            expected[expected.index("Keep the receipt, on paper or as a photo")] = (
+                "Keep the receipts required by the table, on paper or as photos"
+            )
+            expected[expected.index("Attach every receipt")] = "Attach the receipts required by the table"
         assert [text(p) for p in body.findall("{*}p") if text(p)] == expected
         styles = [next(iter(node.attrib.values())) for node in body.findall(".//{*}pStyle")]
         assert styles.count("Heading1") == 4 and styles.count("Heading2") == 1
@@ -177,6 +182,6 @@ if __name__ == "__main__":
     data = json.loads(args.source.read_text())
     cash_file = "cash-flow.xlsx" if args.samples else "cash-plan.xlsx"
     deck_file = "q3-update.pptx" if args.samples else "harbor-bikes.pptx"
-    check_word(args.output / "expense-policy.docx", data["expensePolicy"]["content"])
+    check_word(args.output / "expense-policy.docx", data["expensePolicy"]["content"], samples=args.samples)
     check_cash(args.output / cash_file, data["cashPlan"]["content"], reference=args.reference)
     check_deck(args.output / deck_file, data["harborBikes"]["content"], reference=args.reference)

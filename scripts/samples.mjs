@@ -128,7 +128,21 @@ const deck = {
 };
 
 /** A short policy: headings, a numbered procedure and a table of limits. */
-const policy = source.expensePolicy.content;
+const policy = {
+  ...source.expensePolicy.content,
+  blocks: source.expensePolicy.content.blocks.map((block) =>
+    block.kind === "list" && block.style === "number"
+      ? {
+          ...block,
+          items: block.items.map((item) => {
+            if (item === "Keep the receipt, on paper or as a photo") return "Keep the receipts required by the table, on paper or as photos";
+            if (item.text === "Attach every receipt") return { ...item, text: "Attach the receipts required by the table" };
+            return item;
+          }),
+        }
+      : block,
+  ),
+};
 
 /** The contract playbook's example and its redline, with the placeholders filled in. */
 const contractPlaybook = officePlaybooks().find((p) => p.name === "contract-redline");

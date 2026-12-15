@@ -150,3 +150,7 @@ node scripts/scorecard/run.ts --seeded \
 ```
 
 The full `--seeded` run exits 1 when the five automated defect seeds fail for their expected reasons and the visual seeds match their expected automated results. An unexpected seeded result exits 3. The regular and seeded CI reports link every PDF page preview and the editable file used to render it.
+
+## Expense policy clarification
+
+The README sample and the separate example gallery now tie claim attachments to the USD spending table. The EUR scorecard applies its own per-item threshold. The [receipt rule review](expense-receipts/report.md) links to the three editable candidates and paired page renders.
