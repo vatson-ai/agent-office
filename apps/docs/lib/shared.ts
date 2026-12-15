@@ -1,6 +1,6 @@
 import { createGetUrl } from "fumadocs-core/source";
 
-export const appName = "vOffice";
+export const appName = "v-office";
 export const siteUrl = "https://office.vatson.ai";
 export const tagline = "Word, Excel, PowerPoint and CSV files for AI agents.";
 export const githubUrl = "https://github.com/vatson-ai/vOffice";
