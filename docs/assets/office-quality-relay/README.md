@@ -4,6 +4,16 @@
 
 [Shared source](source.json) contains the three briefs and the exact content and data for both comparison arms. The library mapping preserves the sample layout where possible. It exposes the existing 38% materials rate as a workbook input, updates the Q3 KPIs, and retains the original policy and slide sequence. Both arms are scripted fixture builds.
 
+## Corrected repository samples
+
+The workspace 0.3.1 build now generates the README and docs samples from the shared source. The [editable deck](../samples/files/q3-update.pptx) derives $242k revenue and a 45.87% service share from the native chart data. The [editable cash plan](../samples/files/cash-flow.xlsx) links all six materials formulas to the 38% input. In a separate LibreOffice recalculation, setting that input to 40% changed June closing cash and the last chart point from $127,847.13 to $120,948.83.
+
+The [worksheet](../samples/cash-flow-1.png), [KPI slide](../samples/q3-update-2.png) and [revenue slide](../samples/q3-update-3.png) show the regenerated figures. The six comparison files below retain their original captures. After `pnpm build && pnpm samples`, verify the saved samples with Python 3.10 or later.
+
+```sh
+python3 scripts/office-quality-relay/check-public.py docs/assets/office-quality-relay/source.json docs/assets/samples/files --samples
+```
+
 ## Public library 0.3.0
 
 | Editable file | Rendered evidence |

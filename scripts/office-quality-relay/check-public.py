@@ -20,8 +20,8 @@ def runs(value):
     return "".join(item if isinstance(item, str) else item["text"] for item in value)
 
 
-def check_word(output, source):
-    with ZipFile(output / "expense-policy.docx") as package:
+def check_word(path, source):
+    with ZipFile(path) as package:
         body = xml(package, "word/document.xml").find("{*}body")
         expected = [source["title"], source["subtitle"]]
         for block in source["blocks"]:
@@ -46,7 +46,7 @@ def check_word(output, source):
     print("DOCX: policy text, native headings and table, nine list items across two numbering levels")
 
 
-def check_cash(output, source, reference=False):
+def check_cash(path, source, reference=False):
     inputs = source["inputs"]
     values = {key: Decimal(str(item["value"])) for key, item in inputs.items()}
     forecasts = []
@@ -59,7 +59,7 @@ def check_cash(output, source, reference=False):
         closing += net
         forecasts.append((sales, materials, fixed, net, closing))
     totals = [sum(month[row] for month in forecasts) for row in range(4)]
-    with ZipFile(output / "cash-plan.xlsx") as package:
+    with ZipFile(path) as package:
         strings = [text(si) for si in xml(package, "xl/sharedStrings.xml").findall("{*}si")]
         sheet = xml(package, "xl/worksheets/sheet1.xml")
         cells = {c.attrib["r"]: c for c in sheet.findall(".//{*}c")}
@@ -97,6 +97,9 @@ def check_cash(output, source, reference=False):
             assert label(f"{col}{header_row}") == month
             for row, value in enumerate(forecast, first_flow_row):
                 check_value(f"{col}{row}", value, reference or (col, row) != ("B", first_flow_row))
+        if not reference:
+            for col in "BCDEFG":
+                assert cells[f"{col}9"].findtext("{*}f") == f"-{col}8*$B$6", col
         for row, value in enumerate(totals, first_flow_row):
             check_value(f"H{row}", value, True)
         total_closing_cell = cells.get(f"H{closing_row}")
@@ -119,7 +122,7 @@ def check_cash(output, source, reference=False):
     print(f"XLSX: {formula_count} formula caches match independent Decimal calculation. June cash {closing:.2f}")
 
 
-def check_deck(output, source, reference=False):
+def check_deck(path, source, reference=False):
     cover, kpis, evidence, actions, close = source["slides"]
     chart = evidence["chart"]
     bikes, service = (series["values"] for series in chart["series"])
@@ -139,12 +142,17 @@ def check_deck(output, source, reference=False):
         ])],
         [close["title"], close["subtitle"]],
     ]
-    with ZipFile(output / "harbor-bikes.pptx") as package:
+    with ZipFile(path) as package:
         assert len(xml(package, "ppt/presentation.xml").find("{*}sldIdLst")) == 5
         for number, required in enumerate(expected, 1):
             slide = xml(package, f"ppt/slides/slide{number}.xml")
             native = [t.text for t in slide.findall(".//{*}t")]
-            assert all(value in native for value in required), (number, native)
+            if number == 2:
+                footer = [source["footer"]] if reference else []
+                page_number = [] if reference else [str(number)]
+                assert native == footer + required + page_number, (number, native)
+            else:
+                assert all(value in native for value in required), (number, native)
         assert xml(package, "ppt/slides/slide3.xml").find(".//{*}chart") is not None
         chart_path = "ppt/slides/charts/chart1.xml" if reference else "ppt/charts/chart1.xml"
         series = xml(package, chart_path).findall(".//{*}ser")
@@ -162,9 +170,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--reference", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reference", action="store_true")
+    mode.add_argument("--samples", action="store_true")
     args = parser.parse_args()
     data = json.loads(args.source.read_text())
-    check_word(args.output, data["expensePolicy"]["content"])
-    check_cash(args.output, data["cashPlan"]["content"], reference=args.reference)
-    check_deck(args.output, data["harborBikes"]["content"], reference=args.reference)
+    cash_file = "cash-flow.xlsx" if args.samples else "cash-plan.xlsx"
+    deck_file = "q3-update.pptx" if args.samples else "harbor-bikes.pptx"
+    check_word(args.output / "expense-policy.docx", data["expensePolicy"]["content"])
+    check_cash(args.output / cash_file, data["cashPlan"]["content"], reference=args.reference)
+    check_deck(args.output / deck_file, data["harborBikes"]["content"], reference=args.reference)
