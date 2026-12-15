@@ -17,6 +17,7 @@
 - The named `load_workspace_dependencies` tool and command were unavailable. All three independent references were built with the verified local managed bundle. The spreadsheet skill documents that cache fallback. Word and PowerPoint also used the bundled authoring or validation tools via local paths. Microsoft Office desktop edit/save behavior remains unverified.
 - In-app browser discovery returned no available browser. The local headless Chrome process exited 133 after reporting macOS power notification and DNS configuration errors. Gallery verification covered HTML nesting, navigation targets, six download paths, and all 17 image paths and dimensions. Live browser layout remains unverified.
 - No Notion connector was available at launch; the pending record below must not be reported as synced.
+- Iteration 9 rechecked the environment. Binding to `127.0.0.1` still returns `EPERM` and npm registry DNS returns `ENOTFOUND`. P0 still needs an authorized environment with both capabilities.
 
 ## Health
 
@@ -30,6 +31,8 @@
 - **OOXML.** `validate:ooxml --tests` exited 1 when the initial eve tests failed, before combined validation. Standalone validation exited 0 on 38 files (25 example specs, 933 XML parts) and separately on 19 relay files (388 parts), both with zero errors and warnings. OOXML regression suite passed 15/15. Validating 767 saved test outputs from the interrupted combined run also exited 0 (16,962 parts, zero errors and warnings).
 - **Source checks.** All three checks exited 0. Public, independent and sample packages preserved the policy and editable chart, with 33/34/33 matched formula caches respectively, $127,847.13 in June cash and 45.87% service share. The six gallery downloads match their original commits byte-for-byte, and all 17 image links resolve.
 - **Packed consumers.** `pack:check` exited 1 when npm could not write its default cache (`EPERM`). The writable-cache retry was interrupted during DNS retries. Its reported exit 0 has no completion output. The bounded direct retry exited 1 with `ENOTFOUND registry.npmjs.org` during the MCP client install.
+
+2026-12-15 at `0b97468`. Workspace build, compiler/eve/scorecard typechecks, 70 compiler tests, 13 eve example tests, code/name/repo/secret checks, and docs generation and typecheck passed. Default docs build still fails to bind a port (`EPERM`), and the Webpack build passes. The EUR scorecard passed 1/1 with complete render coverage. Three candidate DOCX files passed schema and semantic validation across 61 XML parts. The sample framing retry used the managed Python with Pillow after the first interpreter lacked it. [Local gate logs](/private/tmp/voffice-relay-iter9/status.tsv).
 
 ## Standing rules
 
@@ -49,7 +52,6 @@
 ## Backlog
 
 - [ ] **P0.** Re-run the blocked gates in an authorized environment with npm registry and loopback access. Verify the fixture-agent eval, MCP HTTP tests, full OOXML test-output gate, default docs build, packed consumers and production audit.
-- [ ] 28. Clarify contradictory expense receipt instructions. Verify the corrected procedure against every rule across the editable candidate and its render. The separate English scorecard policy also lists a receipt without qualifying its EUR threshold. Preserve the frozen comparison and verify each policy against its own rules.
 - [ ] 16. Grade actual saved agent bytes in the fixture-agent quality eval. A corrupted saved result must fail.
 - [ ] 9, 23. Add Word render-review-repair for a seeded pagination defect and bounded Word/deck summaries and repair operations. Render the repair and preserve text, numbering, charts, formulas and unrelated OOXML.
 - [ ] 17, 24. Prove eve create-save-preview-repair-attachment delivery. Bound repairs, fail on severe findings and match reviewed and attached bytes by hash and media type. Compare actual agent results with the engine and independent fixtures. Cover English/Hungarian and missing data as time permits.
@@ -61,6 +63,7 @@
 - [ ] 15. Verify editability, source values, baselines, units and label clarity in native charts with multiple series, negatives and long categories.
 - [ ] 21, 22. Verify all three format playbooks load on demand from the packed eve extension. Guide agents to calculate supported conclusions and reject invented facts across the exact briefs.
 - [ ] 31. Evaluate spanning empty adjacent cells for Word totals labels. Cover several numeric columns and intervening populated cells before changing the layout.
+- [ ] 32. Make the EUR fixture's first two approval bands disjoint where the supplied rules authorize tiering. Check the treatment of exactly 500 EUR, 500.01 EUR, 5,000 EUR and 5,000.01 EUR in the editable table and render. The current “Up to” wording overlaps.
 - [ ] BLOCKED: live gallery layout needs a working browser. Desktop Office edit/save and Word pagination need Microsoft Office. Static links and LibreOffice captures are available.
 
 ## Landed
@@ -78,6 +81,7 @@
 - Iteration 6, `bc67d8e`, ledger `1a71f7a`. [Word design controls](../assets/office-quality-relay/document-design/report.md) verified in four editable files and eight reviewed renders. Default policy XML parts matched the previous sample and the designed report starts page 3 at a heading. Validated 92 OOXML parts.
 - Iteration 7, `c8f2efc`, ledger `0d8512f`. [Word table improvements](../assets/office-quality-relay/document-tables/report.md) verified in four editable files and eight reviewed renders. All 34 records stay whole across three pages with repeated headers. The captionless gap fell from about 28 to 16 pt, the longer policy stayed within its two-page benchmark, and 80 OOXML parts passed.
 - Iteration 8. Reconciled and compacted the ledger and reran the serial gates at `0d8512f`. See Health for the results.
+- Iteration 9, `0b97468`. Completed item 28 in the [receipt rule review](../assets/office-quality-relay/expense-receipts/report.md). Three editable policies and six inspected pages confirm five receipt edits and preserve the other rules. The frozen comparison is byte-identical. Use the same receipt condition in each place an employee acts on it. Item 16 is next while P0 is blocked.
 
 ## Notion (pending)
 
