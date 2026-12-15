@@ -18,6 +18,8 @@
 
 ## Health
 
+- Relay stopped at founder request after startup failed: configured CLI model gpt-6.3-astra is not available for this ChatGPT CLI account. No worker implementation commits were produced. STOP is present; inspect .loop/status and confirm no prior worker before resuming. Preserve the nearly full remaining 12-hour budget and existing logs. Permission bypass was not enabled.
+
 - Inherited integration at 6f09d6d previously passed build/docs build/README typecheck. 0.3.1 packed-consumer tests previously passed and audit was clean; rerun in this worktree before relying on them.
 - Fresh relay dependency installation completed with Node 24 and the frozen lockfile; log /private/tmp/voffice-relay-install.log. Initial sandbox network failure was retried with approved network access.
 - Existing scorecard rendered 3/3 briefs successfully, but demonstrated only structural validity, not visual parity. Existing images in docs/assets/quality-031/ are baseline evidence, not proof of new work.
