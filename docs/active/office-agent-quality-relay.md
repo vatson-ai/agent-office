@@ -93,7 +93,7 @@
 - 2026-12-15, iteration 1, `b4ef032`. Finished backlog 1 and 2. Froze the shared source and verified the three editable public 0.3.0 files and seven reproducible renders.
 - Independent reference authoring is next. Use the same source and validate its editable structure and rendered appearance before judging either arm.
 - 2026-12-15, iteration 2, `83ded90`. Finished backlog 3. Captured the three editable independent references and seven reviewed previews. Both arms passed source parity and OOXML validation. Backlog 4 is next.
-- 2026-12-15, iteration 3. Finished backlog 4. Added the local gallery and verified all six files and 17 common-render images. Backlog 5 is next.
+- 2026-12-15, iteration 3, `acf2d8b`. Finished backlog 4. Added the local gallery and verified all six files and 17 common-render images. Backlog 5 is next.
 
 ## Landed
 
