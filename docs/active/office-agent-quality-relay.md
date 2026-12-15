@@ -2,7 +2,7 @@
 
 **Mission.** Build the best editable Office creator we can for agents, especially eve and Vatson. Target the quality of carefully authored Word, Excel and PowerPoint documents. The founder rejected the current examples as visually weak and requested an identical-prompt library versus independent-tools comparison.
 
-**Run.** 2026-12-15. Duration 12 hours from launch. Branch `feat/office-agent-quality-relay`, worktree `/private/tmp/voffice-relay-1215`. Started from origin/main `c462b3a`, then fast-forwarded the already prepared integration `6f09d6d` (PRs #48/#49 and render evidence). Draft PR pending creation.
+**Run.** 2026-12-15. Duration 12 hours from launch. Branch `feat/office-agent-quality-relay`, worktree `/private/tmp/voffice-relay-1215`. Started from origin/main `c462b3a`, then fast-forwarded the already prepared integration `6f09d6d` (PRs #48/#49 and render evidence). Draft PR https://github.com/vatson-ai/vOffice/pull/50.
 
 **Scope.** All public office packages, schemas, compilers, style/layout, review/repair, eve tools, examples, evals and documentation. Architecture changes, new languages and local experiments are authorized when a measured benefit warrants them. Prefer a working increment to a speculative rewrite. Preserve native editable text, tables, formulas and charts. Same-prompt comparison is the first deliverable, not an optional sidetrack.
 
@@ -19,7 +19,7 @@
 ## Health
 
 - Inherited integration at 6f09d6d previously passed build/docs build/README typecheck. 0.3.1 packed-consumer tests previously passed and audit was clean; rerun in this worktree before relying on them.
-- Fresh relay dependency installation started; check /private/tmp/voffice-relay-install.log and exit status.
+- Fresh relay dependency installation completed with Node 24 and the frozen lockfile; log /private/tmp/voffice-relay-install.log. Initial sandbox network failure was retried with approved network access.
 - Existing scorecard rendered 3/3 briefs successfully, but demonstrated only structural validity, not visual parity. Existing images in docs/assets/quality-031/ are baseline evidence, not proof of new work.
 
 ## Standing rules
