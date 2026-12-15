@@ -80,7 +80,8 @@ const NUMBERS = "numbers";
 const CLAUSES = "clauses";
 
 /** Half-points, as Word stores font sizes. */
-const pt = (n: number) => n * 2;
+const pt = (n: number) => Math.round(n * 2);
+const twips = (n: number) => Math.round(n * 20);
 
 export async function compileDocument(spec: DocumentSpec, opts: CompileDocumentOptions = {}): Promise<CompiledDocument> {
   const font = spec.font ?? opts.defaultFont ?? FONT_FAMILY;
@@ -89,6 +90,23 @@ export async function compileDocument(spec: DocumentSpec, opts: CompileDocumentO
   const numberFormat = new Intl.NumberFormat(lang);
   const warnings: SpecIssue[] = [];
   const titleStyle = spec.titleStyle ?? "block";
+  const design = spec.design;
+  const bodySize = design?.bodySizePt ?? T.body;
+  const bodyAfter = design?.paragraphAfterPt === undefined ? SPACING.after : twips(design.paragraphAfterPt);
+  const bodyLine = design?.lineHeight === undefined ? SPACING.line : Math.round(design.lineHeight * 240);
+  const titleAlignment = design?.titleAlignment ? ALIGN[design.titleAlignment] : undefined;
+  const titleBorder = design?.titleRule === false ? undefined : { bottom: TITLE_RULE };
+  const marginsPt = spec.page.marginsPt;
+  const margins = {
+    top: marginsPt?.top === undefined ? MARGIN : twips(marginsPt.top),
+    bottom: marginsPt?.bottom === undefined ? MARGIN : twips(marginsPt.bottom),
+    left: marginsPt?.left === undefined ? MARGIN : twips(marginsPt.left),
+    right: marginsPt?.right === undefined ? MARGIN : twips(marginsPt.right),
+  };
+  const headingSpacing = (before: number, after: number) => ({
+    before: design?.headingBeforePt === undefined ? before : twips(design.headingBeforePt),
+    after: design?.headingAfterPt === undefined ? after : twips(design.headingAfterPt),
+  });
   // Without a title on the page, a first heading that repeats it is the only place it shows: keep it.
   const blocks = titleStyle === "none" ? spec.blocks : withoutTitleHeading(spec);
   const offset = spec.blocks.length - blocks.length;
@@ -106,9 +124,9 @@ export async function compileDocument(spec: DocumentSpec, opts: CompileDocumentO
   const sections = splitSections(spec, blocks);
   const build = () =>
     sections.map((section) => {
-      const textTwips = (section.landscape ? size.height : size.width) - 2 * MARGIN;
-      const textHeightTwips = (section.landscape ? size.width : size.height) - 2 * MARGIN;
-      const ctx: BlockCtx = { review, numberFormat, textTwips, textHeightTwips, lang, images, lists: listInstances };
+      const textTwips = (section.landscape ? size.height : size.width) - margins.left - margins.right;
+      const textHeightTwips = (section.landscape ? size.width : size.height) - margins.top - margins.bottom;
+      const ctx: BlockCtx = { review, numberFormat, textTwips, textHeightTwips, bodyAfter, lang, images, lists: listInstances };
       const children: (Paragraph | Table | TableOfContents)[] = [];
       if (section.first && titleStyle === "cover") {
         // Title page: the block a third of the way down, then the body starts on page 2.
@@ -119,14 +137,14 @@ export async function compileDocument(spec: DocumentSpec, opts: CompileDocumentO
             heading: HeadingLevel.TITLE,
             spacing: { before: Math.round(textHeightTwips * 0.3), after: SP.titleAfter * 2 },
             children: [...textRuns(review, spec.title), ...(spec.subtitle ? [] : pageBreak)],
-            border: { bottom: TITLE_RULE },
+            border: titleBorder,
           }),
         );
-        if (spec.subtitle) children.push(new Paragraph({ children: [...textRuns(review, spec.subtitle, { color: MUTED, size: pt(T.body + 2) }), ...pageBreak], spacing: { before: SP.titleAfter } }));
+        if (spec.subtitle) children.push(new Paragraph({ alignment: titleAlignment, children: [...textRuns(review, spec.subtitle, { color: MUTED, size: pt(bodySize + 2) }), ...pageBreak], spacing: { before: SP.titleAfter } }));
       } else if (section.first && titleStyle === "block") {
         // Title block: the title, its metadata line (subtitle) under it, then an accent rule that closes the block.
-        children.push(new Paragraph({ heading: HeadingLevel.TITLE, children: textRuns(review, spec.title), border: spec.subtitle ? undefined : { bottom: TITLE_RULE } }));
-        if (spec.subtitle) children.push(new Paragraph({ children: textRuns(review, spec.subtitle, { color: MUTED, size: pt(T.body + 0.5) }), spacing: { after: SP.titleAfter * 2 }, border: { bottom: TITLE_RULE } }));
+        children.push(new Paragraph({ heading: HeadingLevel.TITLE, children: textRuns(review, spec.title), border: spec.subtitle ? undefined : titleBorder }));
+        if (spec.subtitle) children.push(new Paragraph({ alignment: titleAlignment, children: textRuns(review, spec.subtitle, { color: MUTED, size: pt(bodySize + 0.5) }), spacing: { after: SP.titleAfter * 2 }, border: titleBorder }));
       }
       section.blocks.forEach(({ block, index }, k) => children.push(...blockContent(block, section.blocks[k + 1]?.block, index, ctx)));
       return { section, children, textTwips };
@@ -155,14 +173,14 @@ export async function compileDocument(spec: DocumentSpec, opts: CompileDocumentO
     styles: {
       default: {
         document: {
-          run: { font, size: pt(T.body), color: INK, language: { value: lang, eastAsia: lang } },
+          run: { font, size: pt(bodySize), color: INK, language: { value: lang, eastAsia: lang } },
           // The spacing scale (6 pt after, 1.1 lines): airy enough to read, compact enough that a short policy fits its page. Widow/orphan control on.
-          paragraph: { spacing: { after: SPACING.after, line: SPACING.line } },
+          paragraph: { spacing: { after: bodyAfter, line: bodyLine } },
         },
-        title: { run: { font, size: pt(T.title), bold: true, color: ACCENT }, paragraph: { spacing: { after: SP.titleAfter } } },
-        heading1: { run: { font, size: pt(T.h1), bold: true, color: ACCENT }, paragraph: { spacing: { before: SP.headingBefore, after: SP.headingAfter }, keepNext: true, keepLines: true } },
-        heading2: { run: { font, size: pt(T.h2), bold: true, color: ACCENT }, paragraph: { spacing: { before: SP.headingBefore - 60, after: SP.headingAfter - 20 }, keepNext: true, keepLines: true } },
-        heading3: { run: { font, size: pt(T.h3), bold: true, color: INK }, paragraph: { spacing: { before: SP.headingBefore - 80, after: SP.headingAfter - 40 }, keepNext: true, keepLines: true } },
+        title: { run: { font, size: pt(design?.titleSizePt ?? T.title), bold: true, color: ACCENT }, paragraph: { alignment: titleAlignment, spacing: { after: SP.titleAfter } } },
+        heading1: { run: { font, size: pt(design?.heading1SizePt ?? T.h1), bold: true, color: ACCENT }, paragraph: { spacing: headingSpacing(SP.headingBefore, SP.headingAfter), keepNext: true, keepLines: true } },
+        heading2: { run: { font, size: pt(design?.heading2SizePt ?? T.h2), bold: true, color: ACCENT }, paragraph: { spacing: headingSpacing(SP.headingBefore - 60, SP.headingAfter - 20), keepNext: true, keepLines: true } },
+        heading3: { run: { font, size: pt(design?.heading3SizePt ?? T.h3), bold: true, color: INK }, paragraph: { spacing: headingSpacing(SP.headingBefore - 80, SP.headingAfter - 40), keepNext: true, keepLines: true } },
       },
       paragraphStyles: extraStyles(font),
     },
@@ -182,7 +200,7 @@ export async function compileDocument(spec: DocumentSpec, opts: CompileDocumentO
           titlePage: first ? true : undefined,
           page: {
             size: { width: size.width, height: size.height, orientation: section.landscape ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT },
-            margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN, header: 708, footer: 708 },
+            margin: { ...margins, header: Math.min(708, Math.floor(margins.top / 2)), footer: Math.min(708, Math.floor(margins.bottom / 2)) },
           },
         },
         // A header or footer holds at least one paragraph, as Word requires.
@@ -393,6 +411,7 @@ interface BlockCtx {
   numberFormat: Intl.NumberFormat;
   textTwips: number;
   textHeightTwips: number;
+  bodyAfter: number;
   lang: string;
   images: ReadonlyMap<number, DocImage>;
   /** List numbering instances: one per bullet or number list, one per run of clauses. */
@@ -450,7 +469,7 @@ function blockContent(block: DocumentBlock, next: DocumentBlock | undefined, ind
         return new Paragraph({
           children: review.anchor(own?.comment, inlineRuns(review, text, c, heading ? { bold: true } : {})),
           numbering: { reference, level, instance },
-          spacing: { after: block.style === "clauses" ? SPACING.after : SPACING.listAfter, ...(heading && k > 0 ? { before: SPACING.after * 2 } : {}) },
+          spacing: { after: block.style === "clauses" ? ctx.bodyAfter : SPACING.listAfter, ...(heading && k > 0 ? { before: ctx.bodyAfter * 2 } : {}) },
           keepLines: true,
           keepNext: keep[k] || heading ? true : undefined,
           run: paragraphMark(review, c),
