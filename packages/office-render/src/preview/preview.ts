@@ -8,6 +8,7 @@ import { drawDeck } from "./draw";
 import { MEASURED_IDS, renderedFindings, renderInRunner } from "./rendered";
 import { PREVIEW_DEFAULTS, type PreviewFinding, type PreviewImageCoverage, type PreviewKind, type PreviewOptions, type PreviewResult, type PreviewRunner } from "./types";
 import { previewWorkbook, type WorkbookModel } from "./workbook";
+import { measurePrint, printOutline } from "./print";
 import { documentSvgs, rasterisePages, sheetSvg } from "./draw-sheets";
 import type { DocModel } from "./document";
 import JSZip from "jszip";
@@ -34,6 +35,8 @@ export const LAYOUT_ONLY_IDS: ReadonlySet<string> = new Set([
   "table-no-total",
   "money-no-currency",
   "font-unknown",
+  "print-columns-split",
+  "chart-split",
 ]);
 
 /** "given" when the package names the program that saved it in docProps/app.xml; the create tools leave that out. */
@@ -163,6 +166,7 @@ export async function previewFile(bytes: Uint8Array, opts: PreviewOptions = {}):
   let outline = draft.outline;
   let renderedCount: number | undefined;
   let drawnPageCount: number | undefined;
+  let printCoverage: PreviewResult["printCoverage"];
 
   if (opts.runner) {
     t = Date.now();
@@ -183,6 +187,17 @@ export async function previewFile(bytes: Uint8Array, opts: PreviewOptions = {}):
         levelNote = `LibreOffice exported ${renderedCount} PDF pages for ${draft.count} slides; slide findings use file estimates`;
       } else {
         level2 = await renderedFindings(kind, bytes, rendered.pages, deck);
+      }
+      if (kind === "xlsx" && book) {
+        t = Date.now();
+        const print = await measurePrint(bytes, book, opts.runner, rendered.pages.length, opts.timeoutMs ?? PREVIEW_DEFAULTS.timeoutMs);
+        timings.print = Date.now() - t;
+        if (typeof print === "string") levelNote = print;
+        else {
+          level2 = [...(level2 ?? []), ...print.findings];
+          printCoverage = print.coverage;
+          outline = printOutline(outline, book, print.coverage);
+        }
       }
       images = rendered.images;
       if (kind === "docx") {
@@ -246,7 +261,7 @@ export async function previewFile(bytes: Uint8Array, opts: PreviewOptions = {}):
     ),
   };
   const origin = await fileOrigin(bytes);
-  return { kind, level, ...(levelNote ? { levelNote } : {}), count, origin, outline, findings: forOrigin(mergePreviewFindings(kind, draft.findings, level2), origin), images, ...coverage, timings };
+  return { kind, level, ...(levelNote ? { levelNote } : {}), count, origin, outline, findings: forOrigin(mergePreviewFindings(kind, draft.findings, level2), origin), images, ...coverage, ...(printCoverage ? { printCoverage } : {}), timings };
 }
 
 /** A runner on this machine (`sh`, local files), for use outside an eve sandbox. */

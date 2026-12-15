@@ -23,6 +23,7 @@ import {
   nearEmptyPages,
   OFF_CENTRE_MAX_IN,
   pdfWords,
+  hostRunner,
   previewFile,
   renderToPngs,
   scanDeckLayout,
@@ -49,6 +50,8 @@ export interface BriefScore {
   expectCharts: number;
   chartCacheIssues: number | null;
   chartBindingIssues: number | null;
+  printColumnSplits: number | null;
+  printChartSplits: number | null;
   /** Compiler findings that say a text does not fit its box. */
   overflow: number;
   /** Decks and documents: words (5+ letters) never drawn whole, so broken across lines or cut. */
@@ -129,6 +132,8 @@ export async function scoreBrief(brief: Brief, tools: OfficeTools, pngDir?: stri
     expectCharts: brief.expectCharts,
     chartCacheIssues: null,
     chartBindingIssues: null,
+    printColumnSplits: null,
+    printChartSplits: null,
     overflow: 0,
     brokenWords: [],
     offBox: [],
@@ -202,6 +207,11 @@ export async function scoreBrief(brief: Brief, tools: OfficeTools, pngDir?: stri
     const { findings } = await previewFile(bytes, { kind });
     score.chartCacheIssues = findings.filter((f) => f.id === "chart-cache-mismatch").length;
     score.chartBindingIssues = findings.filter((f) => f.id === "chart-binding-broken").length;
+    const printed = await previewFile(bytes, { kind, runner: hostRunner() });
+    if (printed.printCoverage) {
+      score.printColumnSplits = printed.findings.filter((f) => f.id === "print-columns-split").length;
+      score.printChartSplits = printed.findings.filter((f) => f.id === "chart-split").length;
+    } else why.push(`print coverage not measured: ${printed.levelNote ?? "no render"}`);
   }
   score.foreignLang = await foreignLangTags(zip, score.locale);
   score.flatLines = (await flatLineCharts(bytes)).length;
@@ -254,6 +264,8 @@ export async function scoreBrief(brief: Brief, tools: OfficeTools, pngDir?: stri
   if (score.charts < brief.expectCharts) why.push(`${score.charts}/${brief.expectCharts} native charts`);
   if (score.chartCacheIssues) why.push(`${score.chartCacheIssues} workbook chart series with stale or missing cached points`);
   if (score.chartBindingIssues) why.push(`${score.chartBindingIssues} broken workbook chart series bindings`);
+  if (score.printColumnSplits) why.push(`${score.printColumnSplits} sheets print their columns across pages`);
+  if (score.printChartSplits) why.push(`${score.printChartSplits} workbook charts cut across printed pages`);
   if (score.pages === 0) why.push("no rendered pages");
   if (score.overflow) why.push(`${score.overflow} texts do not fit`);
   if (score.brokenWords.length) why.push(`broken words: ${score.brokenWords.slice(0, 4).join(", ")}`);
@@ -283,8 +295,8 @@ export function scorecardMarkdown(rows: readonly BriefScore[], reportDir = ".", 
     "",
     "Hand-written fixtures compiled and rendered with LibreOffice. The automated gate covers package checks and selected rendered text and geometry signals. Full visual review requires a reviewer.",
     "",
-    "| Brief | Format | Locale | Valid file | Formulas (errors) | Native charts | Chart cache / binding issues | Text that does not fit | Broken words / off box | Clipped / ### | Language tags | Flat lines / pie gaps / off-centre | Headings / numbering | Weak prose per 1,000 words | Automated gate |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    "| Brief | Format | Locale | Valid file | Formulas (errors) | Native charts | Chart cache / binding issues | Print column / chart splits | Text that does not fit | Broken words / off box | Clipped / ### | Language tags | Flat lines / pie gaps / off-centre | Headings / numbering | Weak prose per 1,000 words | Automated gate |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
   ];
   const body = rows.map((r) => {
     const w = r.word;
@@ -296,6 +308,7 @@ export function scorecardMarkdown(rows: readonly BriefScore[], reportDir = ".", 
       r.formulas === null && r.formulaErrors === null ? "-" : `${r.formulas ?? "-"} (${r.formulaErrors ?? "-"})`,
       `${r.charts}/${r.expectCharts}`,
       r.chartCacheIssues === null ? "-" : `${r.chartCacheIssues} / ${r.chartBindingIssues}`,
+      r.printColumnSplits === null ? "-" : `${r.printColumnSplits} / ${r.printChartSplits}`,
       String(r.overflow),
       r.format === "workbook" ? "-" : `${n0(r.brokenWords)} / ${r.format === "deck" ? n0(r.offBox) : "-"}`,
       r.format === "workbook" ? `${n0(r.clipped)} / ${r.hashes ?? "-"}` : "-",

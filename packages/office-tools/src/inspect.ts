@@ -3,7 +3,7 @@
 // result plus the text the model sees for it.
 
 import type { DeckTextBoxCandidate } from "@vatsonai/office-edit";
-import type { PreviewImageCoverage } from "@vatsonai/office-render";
+import type { PreviewImageCoverage, PreviewPrintCoverage } from "@vatsonai/office-render";
 import { MAX_OUTPUT_BYTES, MAX_READ_BYTES, plural, safeFilename } from "./files";
 import { MAX_FINDINGS } from "./findings";
 import { readInput, saveFile, type SavedFile, type ToolHost } from "./host";
@@ -58,6 +58,7 @@ export type PreviewToolOutput =
       textBoxCandidates?: { candidates: DeckTextBoxCandidate[]; omitted: number };
       images: PreviewImage[];
       imageCoverage?: PreviewImageCoverage;
+      printCoverage?: PreviewPrintCoverage[];
       timings: Record<string, number>;
     }
   | { ok: false; path: string; error: string };
@@ -135,6 +136,7 @@ export async function runPreviewFile({ path, pages, images }: PreviewFileInput, 
     ...(pageBreakCandidates ? { pageBreakCandidates } : {}),
     ...(textBoxCandidates ? { textBoxCandidates } : {}),
     ...(result.imageCoverage ? { imageCoverage: result.imageCoverage } : {}),
+    ...(result.printCoverage ? { printCoverage: result.printCoverage } : {}),
     images: result.images.map((i) => ({ page: i.page, width: i.width, height: i.height, mediaType: "image/png" as const, base64: Buffer.from(i.png).toString("base64") })),
     timings: result.timings,
   };

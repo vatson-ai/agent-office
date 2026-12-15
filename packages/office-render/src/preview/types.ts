@@ -42,6 +42,11 @@ export interface PreviewImageCoverage {
   nextPages?: string;
 }
 
+export interface PreviewPrintCoverage {
+  sheet: string;
+  pages: { page: number; range: string }[];
+}
+
 export interface PreviewResult {
   kind: PreviewKind;
   level: PreviewLevel;
@@ -61,6 +66,7 @@ export interface PreviewResult {
   findings: PreviewFinding[];
   images: PreviewImage[];
   imageCoverage?: PreviewImageCoverage;
+  printCoverage?: PreviewPrintCoverage[];
   /** Milliseconds per stage, e.g. `{ measure: 40, render: 3100 }`. */
   timings: Record<string, number>;
 }

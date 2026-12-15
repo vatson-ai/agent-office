@@ -66,6 +66,7 @@ export {
   type PreviewKind,
   type PreviewLevel,
   type PreviewOptions,
+  type PreviewPrintCoverage,
   type PreviewResult,
   type PreviewRunner,
 } from "./preview/types";
